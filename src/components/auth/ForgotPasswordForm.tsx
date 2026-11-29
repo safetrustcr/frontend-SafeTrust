@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 // Firebase imports per Issue #313
 import { sendPasswordResetEmail } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 import { auth } from "@/lib/firebase";
 
 export default function ForgotPasswordForm() {
@@ -51,7 +52,7 @@ export default function ForgotPasswordForm() {
       setMessage("Check your email for reset instructions");
       setEmail(""); // Clear email input on success
     } catch (error: unknown) {
-      const errCode = (error as { code?: string })?.code ?? "";
+      const errCode = error instanceof FirebaseError ? error.code : "unknown";
       console.error("Firebase Reset Error:", errCode);
       setStatus("error");
 
@@ -63,24 +64,24 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-white px-4 transition-colors duration-300 dark:bg-gray-900">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4 transition-colors duration-300">
       <div className="absolute right-4 top-4 z-10">
         <ThemeToggle />
       </div>
 
       <Buildings />
 
-      <div className="relative z-10 w-full max-w-sm space-y-6 rounded-2xl border border-gray-200 bg-white/95 p-6 text-center shadow-xl transition-colors duration-300 dark:border-gray-700 dark:bg-gray-900/90">
+      <div className="relative z-10 w-full max-w-sm space-y-6 rounded-2xl border border-border bg-card/95 p-6 text-center shadow-xl transition-colors duration-300">
         <div className="flex justify-center">
-          <div className="rounded-full bg-[#2857B8] p-3 transition-colors duration-300 dark:bg-blue-900">
-            <KeyRound className="h-10 w-10 text-white transition-colors duration-300 dark:text-blue-300" />
+          <div className="rounded-full bg-primary p-3 transition-colors duration-300">
+            <KeyRound className="h-10 w-10 text-primary-foreground transition-colors duration-300" />
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold transition-colors duration-300 dark:text-gray-100">
+        <h1 className="text-2xl font-bold transition-colors duration-300 text-foreground">
           Forgot password?
         </h1>
-        <p className="text-sm text-gray-500 transition-colors duration-300 dark:text-gray-400">
+        <p className="text-sm text-muted-foreground transition-colors duration-300">
           No worries, we&rsquo;ll send you a temporary password
         </p>
 
@@ -88,18 +89,21 @@ export default function ForgotPasswordForm() {
           <div className="space-y-2 text-left">
             <Label
               htmlFor="email"
-              className="transition-colors duration-300 dark:text-gray-200"
+              className="transition-colors duration-300 text-foreground"
             >
               Email
             </Label>
             <Input
               id="email"
+              name="email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="transition-colors duration-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
+              className="transition-colors duration-300"
             />
           </div>
 
@@ -120,7 +124,7 @@ export default function ForgotPasswordForm() {
 
           <Button
             type="submit"
-            className="w-full bg-[#2857B8] text-white transition-colors duration-300 hover:bg-[#2857B8]/90 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="w-full"
             disabled={status === "loading"}
           >
             {status === "loading" ? (
@@ -136,7 +140,7 @@ export default function ForgotPasswordForm() {
           <button
             type="button"
             onClick={() => router.push("/login")}
-            className="flex w-full items-center justify-center text-sm text-[#2857B8] transition-colors duration-300 hover:underline dark:text-blue-400"
+            className="flex w-full items-center justify-center text-sm text-primary transition-colors duration-300 hover:underline"
           >
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back to log in

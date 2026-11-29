@@ -3,37 +3,47 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth } from "@/lib/firebase";
-import { useGlobalAuthenticationStore } from "@/core/store/data";
+import { sendVerification } from "@/lib/auth/email-verification";
+import { resolveRedirectPath } from "@/lib/auth/redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { setSessionCookie } from "@/lib/auth/session";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import Illustration from "@/components/auth/ui/Illustration";
-import Cookies from "js-cookie";
+  AuthMotion,
+  AuthMotionPanel,
+  AuthMotionItem,
+  AuthMotionButton,
+  AuthMotionError,
+} from "@/components/auth/ui/AuthMotion";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { toast } from "sonner";
+import dynamic from "next/dynamic";
+
+const Illustration = dynamic(
+  () => import("@/components/auth/ui/Illustration"),
+  {
+    loading: () => <div className="aspect-[5/4] w-full" aria-hidden="true" />,
+  },
+);
 
 const COUNTRY_CODES = [
   { code: "+506", country: "Costa Rica", flag: "🇨🇷" },
-  { code: "+1",   country: "United States", flag: "🇺🇸" },
-  { code: "+52",  country: "Mexico", flag: "🇲🇽" },
-  { code: "+34",  country: "Spain", flag: "🇪🇸" },
-  { code: "+44",  country: "United Kingdom", flag: "🇬🇧" },
-  { code: "+49",  country: "Germany", flag: "🇩🇪" },
-  { code: "+55",  country: "Brazil", flag: "🇧🇷" },
-  { code: "+57",  country: "Colombia", flag: "🇨🇴" },
-  { code: "+51",  country: "Peru", flag: "🇵🇪" },
-  { code: "+54",  country: "Argentina", flag: "🇦🇷" },
+  { code: "+1", country: "United States", flag: "🇺🇸" },
+  { code: "+52", country: "Mexico", flag: "🇲🇽" },
+  { code: "+34", country: "Spain", flag: "🇪🇸" },
+  { code: "+44", country: "United Kingdom", flag: "🇬🇧" },
+  { code: "+49", country: "Germany", flag: "🇩🇪" },
+  { code: "+55", country: "Brazil", flag: "🇧🇷" },
+  { code: "+57", country: "Colombia", flag: "🇨🇴" },
+  { code: "+51", country: "Peru", flag: "🇵🇪" },
+  { code: "+54", country: "Argentina", flag: "🇦🇷" },
 ];
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -44,6 +54,17 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const safeRedirect = resolveRedirectPath(searchParams.get("redirect"));
+  // Validated return path: external // and /\ targets fall back to the
+  // default, exactly like the login form does.
+  const redirectTo = resolveRedirectPath(
+    searchParams.get("redirect"),
+    "/dashboard/escrow-dashboard",
+  );
+  const keep = searchParams.get("redirect")
+    ? `?redirect=${encodeURIComponent(redirectTo)}`
+    : "";
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -52,7 +73,10 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const isAnyAuthLoading = isLoading || isGoogleLoading;
 
   const clearError = () => setError("");
 
@@ -72,6 +96,14 @@ export default function RegisterPage() {
       await updateProfile(credential.user, {
         displayName: `${firstName} ${lastName}`.trim(),
       });
+
+      // Firebase hosts the verification link; a failure here must not fail
+      // registration — /verify-email offers "Resend email".
+      try {
+        await sendVerification(credential.user, safeRedirect);
+      } catch {
+        /* the verify page offers Resend */
+      }
 
       const token = await credential.user.getIdToken();
 
@@ -101,24 +133,19 @@ export default function RegisterPage() {
       }
 
       // Step 3 — set cookie and store token
-      Cookies.set("firebase-token", token, {
-        expires: 7,
-        secure: true,
-        sameSite: "strict",
-      });
-
-      useGlobalAuthenticationStore.getState().setToken(token);
+      setSessionCookie(token);
 
       toast.success("Account created successfully!", {
-        description: "Please sign in with your new credentials.",
+        description: "Please verify your email to continue.",
         duration: 4000,
       });
 
-      router.push("/login");
+      router.push(`/verify-email?redirect=${encodeURIComponent(safeRedirect)}`);
     } catch (err: unknown) {
       if (err instanceof FirebaseError) {
         toast.error(
-          ERROR_MESSAGES[err.code] ?? "An unexpected error occurred. Please try again.",
+          ERROR_MESSAGES[err.code] ??
+            "An unexpected error occurred. Please try again.",
           { duration: 4000 },
         );
         setError(
@@ -136,142 +163,225 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="flex w-full flex-col items-center justify-center px-4 md:w-1/2">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="flex items-center justify-between w-full mb-2">
-            <div className="flex items-center space-x-2">
-              <Image src="/img/logo.png" alt="SafeTrust" width={32} height={32} />
-              <h1 className="text-2xl font-bold">SafeTrust</h1>
-            </div>
-            <ThemeToggle />
-          </div>
-
-          <form className="space-y-5 overflow-visible" onSubmit={handleRegister}>
-
-            {/* First Name + Last Name */}
-            <div className="flex gap-2">
-              <div className="space-y-2 flex-1">
-                <Label htmlFor="firstName">First Name</Label>
-                <Input
-                  id="firstName"
-                  placeholder="First name"
-                  required
-                  value={firstName}
-                  onChange={(e) => { setFirstName(e.target.value); clearError(); }}
+    <AuthMotion>
+      <div className="mx-auto grid min-h-svh w-full max-w-7xl lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col items-center justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+          <AuthMotionPanel className="w-full min-w-0 max-w-lg space-y-6 [&_input]:h-12 [&_input]:min-w-0 [&_input]:text-base [&_select]:h-12 [&_select]:text-base">
+            <AuthMotionItem className="flex items-center justify-between w-full mb-2">
+              <div className="flex items-center space-x-2">
+                <Image
+                  src="/img/logo.png"
+                  alt="SafeTrust"
+                  width={40}
+                  height={40}
                 />
+                <h1 className="text-2xl font-bold">SafeTrust</h1>
               </div>
-              <div className="space-y-2 flex-1">
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input
-                  id="lastName"
-                  placeholder="Last name"
-                  required
-                  value={lastName}
-                  onChange={(e) => { setLastName(e.target.value); clearError(); }}
-                />
-              </div>
-            </div>
+              <ThemeToggle />
+            </AuthMotionItem>
 
-            {/* Phone */}
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <div className="flex gap-2">
-                <Select
-                  value={phoneCountryCode}
-                  onValueChange={(v) => { setPhoneCountryCode(v); clearError(); }}
-                >
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder="Code" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" sideOffset={4}>
-                    {COUNTRY_CODES.map(({ code, country, flag }) => (
-                      <SelectItem key={code} value={code}>
-                        {flag} {code} — {country}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="Enter your phone number"
-                  required
-                  value={phone}
-                  onChange={(e) => { setPhone(e.target.value); clearError(); }}
-                />
-              </div>
-            </div>
-
-            {/* Location */}
-            <div className="space-y-2">
-              <Label htmlFor="location">Location</Label>
-              <Select
-                value={location}
-                onValueChange={(v) => { setLocation(v); clearError(); }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select your location" />
-                </SelectTrigger>
-                <SelectContent position="popper" sideOffset={4}>
-                  <SelectItem value="cr">Costa Rica</SelectItem>
-                  <SelectItem value="us">United States</SelectItem>
-                  <SelectItem value="mx">Mexico</SelectItem>
-                  <SelectItem value="es">Spain</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                required
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); clearError(); }}
+            <div className="[&_button]:min-h-12 [&_button]:text-base">
+              <GoogleSignInButton
+                redirectTo={redirectTo}
+                label="Sign up with Google"
+                disabled={isAnyAuthLoading}
+                onLoadingChange={setIsGoogleLoading}
               />
             </div>
 
-            {/* Password */}
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); clearError(); }}
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full bg-[#2857B8] hover:bg-[#2857B8]/90"
-              disabled={isLoading}
+            <AuthMotionItem className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <Separator />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  or
+                </span>
+              </div>
+            </AuthMotionItem>
+            <form
+              method="post"
+              className="space-y-5 overflow-visible"
+              onSubmit={handleRegister}
             >
-              {isLoading ? "Creating account..." : "Sign Up"}
-            </Button>
+              {/* First Name + Last Name */}
+              <AuthMotionItem className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    name="given-name"
+                    autoComplete="given-name"
+                    placeholder="First name"
+                    required
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      clearError();
+                    }}
+                  />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    name="family-name"
+                    autoComplete="family-name"
+                    placeholder="Last name"
+                    required
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      clearError();
+                    }}
+                  />
+                </div>
+              </AuthMotionItem>
 
-            {error && (
-              <p className="text-center text-sm text-red-600">{error}</p>
-            )}
-          </form>
+              {/* Phone */}
+              <AuthMotionItem className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <div className="grid min-w-0 grid-cols-[7.5rem_minmax(0,1fr)] gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                  <select
+                    name="country-code"
+                    aria-label="Country code"
+                    value={phoneCountryCode}
+                    onChange={(e) => {
+                      setPhoneCountryCode(e.target.value);
+                      clearError();
+                    }}
+                    className="flex h-12 min-w-0 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card"
+                  >
+                    {COUNTRY_CODES.map(({ code, country, flag }) => (
+                      <option
+                        key={code}
+                        value={code}
+                        className="bg-card text-foreground"
+                      >
+                        {flag} {code} — {country}
+                      </option>
+                    ))}
+                  </select>
+                  <Input
+                    id="phone"
+                    name="tel-national"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    placeholder="Enter your phone number"
+                    required
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      clearError();
+                    }}
+                  />
+                </div>
+              </AuthMotionItem>
 
-          <div className="text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/login" className="text-[#2857B8] hover:underline">
-              Sign in
-            </Link>
-          </div>
+              {/* Location */}
+              <AuthMotionItem className="space-y-2">
+                <Label htmlFor="location">Location</Label>
+                <select
+                  id="location"
+                  name="country-name"
+                  aria-label="Location"
+                  autoComplete="country-name"
+                  value={location}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    clearError();
+                  }}
+                  className="flex h-12 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card"
+                >
+                  <option value="" disabled className="bg-card text-foreground">
+                    Select your location
+                  </option>
+                  <option value="cr" className="bg-card text-foreground">
+                    Costa Rica
+                  </option>
+                  <option value="us" className="bg-card text-foreground">
+                    United States
+                  </option>
+                  <option value="mx" className="bg-card text-foreground">
+                    Mexico
+                  </option>
+                  <option value="es" className="bg-card text-foreground">
+                    Spain
+                  </option>
+                </select>
+              </AuthMotionItem>
+
+              {/* Email */}
+              <AuthMotionItem className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="Enter your email"
+                  required
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearError();
+                  }}
+                />
+              </AuthMotionItem>
+
+              {/* Password */}
+              <AuthMotionItem className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Enter your password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearError();
+                  }}
+                />
+              </AuthMotionItem>
+
+              <Button
+                asChild
+                type="submit"
+                className="h-12 w-full text-base"
+                disabled={isAnyAuthLoading}
+              >
+                <AuthMotionButton disabled={isAnyAuthLoading}>
+                  {isLoading ? "Creating account..." : "Sign Up"}
+                </AuthMotionButton>
+              </Button>
+
+              {error && <AuthMotionError>{error}</AuthMotionError>}
+            </form>
+
+            <AuthMotionItem className="text-center text-sm">
+              Already have an account?{" "}
+              <Link
+                href={`/login${keep}`}
+                className="text-primary hover:underline"
+              >
+                Log in
+              </Link>
+            </AuthMotionItem>
+          </AuthMotionPanel>
         </div>
-      </div>
 
-      <Illustration />
-    </div>
+        <AuthMotionPanel className="hidden min-w-0 items-center justify-center p-8 lg:flex xl:p-12">
+          <AuthMotionItem className="w-full max-w-xl">
+            <Illustration />
+          </AuthMotionItem>
+        </AuthMotionPanel>
+      </div>
+    </AuthMotion>
   );
 }

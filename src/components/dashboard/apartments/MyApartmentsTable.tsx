@@ -1,58 +1,154 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { ApartmentStatusBadge } from "@/components/dashboard/apartments/ApartmentStatusBadge";
+import { toast } from "sonner";
 import { ApartmentActionsMenu } from "@/components/dashboard/apartments/ApartmentActionsMenu";
-import { useApartments } from "@/hooks/useApartments";
+import { DashboardGlassCard } from "@/components/dashboard/ui/DashboardGlassCard";
+import { PageHeader } from "@/components/layouts/PageHeader";
+import { Button } from "@/components/ui/button";
+import { DemoBadge } from "@/components/ui/demo-badge";
+import { Input } from "@/components/ui/input";
+import { Column, ResponsiveTable } from "@/components/ui/responsive-table";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  apartmentsRepository,
+  DEMO_SAVED_MESSAGE,
+  describeApartmentError,
+  type ApartmentsRepository,
+  type OwnedApartment,
+} from "@/features/apartments";
+import { NotReadyForBookingsBadge } from "@/features/escrow";
+import { formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const ITEMS_PER_PAGE = 5;
 
-export function MyApartmentsTable() {
+const locationOf = (apartment: OwnedApartment) =>
+  [apartment.address.neighborhood, apartment.address.city]
+    .filter(Boolean)
+    .join(", ");
+
+interface MyApartmentsTableProps {
+  repository?: ApartmentsRepository;
+  /**
+   * false while the host's wallet can't receive USDC payouts (#762): every
+   * listing is marked "Not ready for bookings".
+   */
+  payoutReady?: boolean;
+}
+
+export function MyApartmentsTable({
+  repository = apartmentsRepository,
+  payoutReady = true,
+}: MyApartmentsTableProps) {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const offset = page * ITEMS_PER_PAGE;
+  const [apartments, setApartments] = useState<OwnedApartment[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const { data } = useApartments({
-    limit: ITEMS_PER_PAGE,
-    offset,
-    search,
-  });
+  const load = useCallback(async () => {
+    try {
+      setApartments(await repository.listMine());
+      setError(null);
+    } catch (loadError) {
+      setError(describeApartmentError(loadError).message);
+    }
+  }, [repository]);
 
-  const apartments = data.apartments;
-  const total = data.apartments_aggregate.aggregate.count;
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const handleDeleteConfirmed = (id: string) => {
-    console.log("(stub) Apartment deleted:", id);
+  const handleDelete = async (id: string) => {
+    await repository.remove(id);
+    toast.success(
+      repository.mode === "demo" ? DEMO_SAVED_MESSAGE : "Apartment removed",
+    );
+    await load();
   };
+
+  const query = search.trim().toLowerCase();
+  const filtered = (apartments ?? []).filter(
+    (apartment) =>
+      !query ||
+      apartment.name.toLowerCase().includes(query) ||
+      locationOf(apartment).toLowerCase().includes(query),
+  );
+  const total = filtered.length;
+  const lastPage = Math.max(0, Math.ceil(total / ITEMS_PER_PAGE) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const rows = filtered.slice(
+    currentPage * ITEMS_PER_PAGE,
+    (currentPage + 1) * ITEMS_PER_PAGE,
+  );
+
+  const columns: Column<OwnedApartment>[] = [
+    {
+      key: "name",
+      header: "Apartment name",
+      primary: true,
+      cell: (apartment) => (
+        <span
+          className="block min-w-0 truncate font-semibold"
+          title={apartment.name}
+        >
+          {apartment.name}
+        </span>
+      ),
+    },
+    { key: "location", header: "Location", cell: locationOf },
+    { key: "offers", header: "Offers", cell: (apartment) => apartment.offers },
+    {
+      key: "availability",
+      header: "Availability",
+      cell: (apartment) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <span
+            className={cn(
+              "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+              apartment.isAvailable
+                ? "bg-green-100 text-green-800"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            {apartment.isAvailable ? "Available" : "Unavailable"}
+          </span>
+          {!payoutReady && <NotReadyForBookingsBadge />}
+        </span>
+      ),
+    },
+    {
+      key: "price",
+      header: "Price",
+      cell: (apartment) => formatPrice(apartment.price),
+    },
+  ];
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-          My apartments
-        </h1>
-        <Button asChild className="w-fit bg-orange-500 text-white hover:bg-orange-600">
-          <Link href="/dashboard/apartments/new">
-            <Home className="mr-2 h-4 w-4" />
-            New apartment
-          </Link>
-        </Button>
-      </div>
-
+      <PageHeader
+        title="My apartments"
+        description={
+          repository.mode === "demo" ? (
+            <span className="flex items-center gap-2">
+              <DemoBadge />
+              Changes stay in this tab and are not stored.
+            </span>
+          ) : undefined
+        }
+        actions={
+          <Button asChild>
+            <Link href="/dashboard/apartments/new">
+              <Home className="mr-2 h-4 w-4" /> New apartment
+            </Link>
+          </Button>
+        }
+      />
       <Input
         placeholder="Search anything..."
+        aria-label="Search apartments"
         value={search}
         onChange={(event) => {
           setSearch(event.target.value);
@@ -60,109 +156,75 @@ export function MyApartmentsTable() {
         }}
         className="max-w-xs"
       />
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          Showing {apartments.length} of {total}
-        </span>
-        <span>Items per page: {ITEMS_PER_PAGE}</span>
-      </div>
-
-      <div className="overflow-hidden rounded-lg border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-16">ID No.</TableHead>
-              <TableHead>Apartment name</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Offers</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Promoted</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {apartments.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
-                  No apartments found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              apartments.map((apartment, index) => (
-                <TableRow key={apartment.id}>
-                  <TableCell className="text-muted-foreground">
-                    {offset + index + 1}
-                  </TableCell>
-                  <TableCell className="font-semibold text-foreground">
-                    {apartment.name}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {apartment.location}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {apartment.offers}
-                  </TableCell>
-                  <TableCell>
-                    <ApartmentStatusBadge status={apartment.status} />
-                  </TableCell>
-                  <TableCell>
-                    {apartment.promoted && (
-                      <span className="text-lg text-orange-500" aria-label="Promoted listing">
-                        🔥
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-medium text-foreground">
-                    ${apartment.price.toLocaleString()}
-                  </TableCell>
-                  <TableCell>
-                    <ApartmentActionsMenu
-                        apartmentId={apartment.id}
-                        apartmentName={apartment.name}
-                        onDeleteConfirm={handleDeleteConfirmed}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {total > ITEMS_PER_PAGE && (
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-sm text-muted-foreground">
-            Showing {apartments.length} of {total}
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous page"
-              title="Previous page"
-              disabled={page === 0}
-              onClick={() => setPage((current) => current - 1)}
-              className="px-2 text-sm disabled:opacity-40"
-            >
-              ←
-            </button>
-            <span className="text-sm text-muted-foreground">Page {page + 1}</span>
-            <button
-              type="button"
-              aria-label="Next page"
-              title="Next page"
-              disabled={(page + 1) * ITEMS_PER_PAGE >= total}
-              onClick={() => setPage((current) => current + 1)}
-              className="px-2 text-sm disabled:opacity-40"
-            >
-              →
-            </button>
-          </div>
-          <span className="text-sm text-muted-foreground">
-            Items per page: {ITEMS_PER_PAGE}
-          </span>
+      {error ? (
+        <div className="space-y-3">
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
+          >
+            {error}
+          </p>
+          <Button variant="outline" onClick={() => void load()}>
+            Try again
+          </Button>
         </div>
+      ) : apartments === null ? (
+        <div
+          role="status"
+          aria-label="Loading apartments"
+          className="space-y-2"
+        >
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton key={index} className="h-12 w-full" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="text-sm text-muted-foreground">
+            Showing {rows.length} of {total}
+          </div>
+          <DashboardGlassCard className="rounded-lg border border-border">
+            <ResponsiveTable
+              columns={columns}
+              rows={rows}
+              getRowKey={(apartment) => apartment.id}
+              rowActions={(apartment) => (
+                <ApartmentActionsMenu
+                  apartmentId={apartment.id}
+                  apartmentName={apartment.name}
+                  onDelete={handleDelete}
+                />
+              )}
+              emptyMessage="No apartments found."
+            />
+          </DashboardGlassCard>
+          {total > ITEMS_PER_PAGE && (
+            <nav
+              aria-label="Apartment pages"
+              className="flex items-center justify-between gap-2 pt-2 text-sm"
+            >
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 0}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              <span className="text-muted-foreground">
+                Page {currentPage + 1}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= lastPage}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );

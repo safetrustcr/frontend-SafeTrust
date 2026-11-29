@@ -1,0 +1,64 @@
+"use client";
+
+import {
+  type Listing,
+  HotelDetailsCard as Details,
+  HotelGallery as Gallery,
+  HotelInformation as Information,
+  LazyHotelMap as HotelMap,
+} from "@/features/listings";
+import Header from "@/components/layouts/Header";
+import { SideBar } from "@/components/layouts/SideBar";
+
+export default function HotelDetailClient({ hotel }: { hotel: Listing }) {
+  const coordinates: [number, number] = [
+    hotel.coordinates.lat,
+    hotel.coordinates.lng,
+  ];
+
+  return (
+    <div
+      data-hotel-id={hotel.id}
+      className="bg-background min-h-screen text-foreground text-sm"
+    >
+      <Header />
+      <div className="flex flex-col lg:flex-row mt-8">
+        <SideBar className="hidden md:block" />
+        <div className="flex-grow p-4 flex flex-col items-center gap-6">
+          <div className="w-full md:w-2/3">
+            <Gallery images={hotel.images} />
+          </div>
+          <div className="w-full md:w-2/3 flex flex-wrap">
+            <div className="w-full md:w-3/4 lg:w-3/4">
+              <Information
+                name={hotel.name}
+                location={`${hotel.address}, Costa Rica`}
+                price={`$${hotel.price.toFixed(2)}`}
+              />
+            </div>
+            <div className="hidden md:block md:w-1/4 lg:w-1/4" />
+          </div>
+          <div className="w-full md:w-2/3 flex flex-wrap gap-4">
+            <div className="w-full md:w-3/4 lg:w-3/4 flex gap-4">
+              <div className="w-full md:w-1/2 min-h-[250px]">
+                <Details
+                  beds={hotel.bedrooms}
+                  baths={hotel.bathrooms}
+                  description={hotel.description}
+                />
+              </div>
+              <div className="w-full md:w-1/2 min-h-[250px]">
+                <HotelMap
+                  coordinates={coordinates}
+                  hotelName={hotel.name}
+                  price={hotel.price}
+                />
+              </div>
+            </div>
+            <div className="hidden md:block md:w-1/4 lg:w-1/4" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
