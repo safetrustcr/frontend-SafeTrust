@@ -290,6 +290,32 @@ describe("middleware", () => {
     );
   });
 
+  describe("guest wishlists", () => {
+    it.each([
+      ["/dashboard/favorites", "/guest/wishlists"],
+      ["/dashboard/favorites/saved", "/guest/wishlists/saved"],
+    ])("redirects the legacy path %s to %s", async (legacy, canonical) => {
+      mockVerifyIdToken.mockResolvedValue(claimsWithRoles(["guest"]));
+
+      const res = await middleware(makeRequest(`${legacy}?from=header`, "valid.jwt"));
+
+      expect(res.status).toBe(307);
+      const location = new URL(res.headers.get("location") as string);
+      expect(location.pathname).toBe(canonical);
+      expect(location.search).toBe("?from=header");
+    });
+
+    it("redirects hosts too because wishlists are not host-owned", async () => {
+      mockVerifyIdToken.mockResolvedValue(claimsWithRoles(["host"]));
+
+      const res = await middleware(makeRequest("/dashboard/favorites", "valid.jwt"));
+
+      expect(new URL(res.headers.get("location") as string).pathname).toBe(
+        "/guest/wishlists",
+      );
+    });
+  });
+
   describe("booking checkout", () => {
     it.each([
       "/rent/1/book",

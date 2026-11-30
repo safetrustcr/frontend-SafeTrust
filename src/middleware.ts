@@ -114,6 +114,20 @@ export async function middleware(req: NextRequest) {
   const isHost =
     allowedRoles.includes("host") || allowedRoles.includes("admin");
 
+  // Wishlists are guest-area pages for every signed-in user, including hosts.
+  // Preserve the detail path while moving old dashboard links to the canonical URL.
+  if (
+    pathname === "/dashboard/favorites" ||
+    pathname.startsWith("/dashboard/favorites/")
+  ) {
+    const wishlistUrl = new URL(
+      pathname.replace("/dashboard/favorites", "/guest/wishlists"),
+      req.url,
+    );
+    wishlistUrl.search = search;
+    return NextResponse.redirect(wishlistUrl);
+  }
+
   // Host-only areas: require "host" or "admin" in allowed-roles claim.
   const isHostArea =
     pathname.startsWith("/dashboard/hotels") ||
