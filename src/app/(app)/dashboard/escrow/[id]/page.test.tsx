@@ -2,11 +2,22 @@ import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import EscrowDetailPage from "./page";
 
+let mockDemoMode = true;
+jest.mock("@/lib/demo", () => ({
+  get DEMO_MODE() {
+    return mockDemoMode;
+  },
+}));
+
 jest.mock("@/features/escrow/components/EscrowOverviewCard", () => ({
   EscrowOverviewCard: () => <div data-testid="overview-card" />,
 }));
 
 describe("EscrowDetailPage", () => {
+  beforeEach(() => {
+    mockDemoMode = true;
+  });
+
   it("renders EscrowContractCard after EscrowOverviewCard with unavailable message for non-contract IDs", async () => {
     const Component = await EscrowDetailPage({
       params: Promise.resolve({ id: "res-1" }),
@@ -67,5 +78,22 @@ describe("EscrowDetailPage", () => {
     expect(
       screen.getByText("Interactive Lifecycle Testbench"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/simulated: nothing is signed or sent/i),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the simulated lifecycle actions outside demo mode", async () => {
+    mockDemoMode = false;
+    const Component = await EscrowDetailPage({
+      params: Promise.resolve({ id: "demo-escrow-0001" }),
+    });
+    render(Component);
+
+    expect(screen.queryByText("View as role:")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Interactive Lifecycle Testbench"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Back to My Escrows")).toBeInTheDocument();
   });
 });

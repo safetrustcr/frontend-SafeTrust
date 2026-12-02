@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight } from "lucide-react";
 import type { EscrowLifecycleStatus, EscrowUserRole } from "../model/lifecycle";
+import { DemoBadge } from "@/components/ui/demo-badge";
 import { EscrowActionPanel } from "./EscrowActionPanel";
 
 export interface EscrowDetailLifecycleSectionProps {
@@ -85,6 +86,10 @@ export function EscrowDetailLifecycleSection({
     <div className="space-y-4">
       {/* Role and demo switch banner */}
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-muted/40 text-xs">
+        <p className="flex w-full items-center gap-2 text-muted-foreground">
+          <DemoBadge />
+          Simulated: nothing is signed or sent, and no funds move.
+        </p>
         <div className="flex items-center gap-2">
           <span className="font-semibold text-foreground">View as role:</span>
           <div className="flex gap-1">

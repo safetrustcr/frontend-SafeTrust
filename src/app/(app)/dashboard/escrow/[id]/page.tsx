@@ -14,6 +14,7 @@ import {
 import { EscrowStatusBadge } from "@/components/dashboard/EscrowStatusBadge";
 import { MilestoneProgress } from "@/components/dashboard/milestone-progress";
 import type { Milestone } from "@/types/dashboard";
+import { DEMO_MODE } from "@/lib/demo";
 
 const milestoneData: Milestone[] = [
   {
@@ -124,15 +125,19 @@ export default async function EscrowDetailPage({
             </div>
           </div>
 
-          <EscrowDetailLifecycleSection
-            escrowId={escrow.id}
-            status="funded"
-            amount={escrow.amount}
-            currency={escrow.currency}
-            checkOutDate={escrow.dueDate}
-            hostAddress={escrow.owner.wallet}
-            guestAddress={escrow.tenant.wallet}
-          />
+          {/* Every lifecycle action is simulated, so the panel exists only in
+              demo mode. Real actions need the escrow's on-chain status. */}
+          {DEMO_MODE && (
+            <EscrowDetailLifecycleSection
+              escrowId={escrow.id}
+              status="funded"
+              amount={escrow.amount}
+              currency={escrow.currency}
+              checkOutDate={escrow.dueDate}
+              hostAddress={escrow.owner.wallet}
+              guestAddress={escrow.tenant.wallet}
+            />
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
