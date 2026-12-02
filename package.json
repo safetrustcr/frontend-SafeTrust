@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:ci": "jest --ci --coverage",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
     "e2e:test": "npm run test:e2e --",
     "test:e2e:ui": "playwright test --ui",
