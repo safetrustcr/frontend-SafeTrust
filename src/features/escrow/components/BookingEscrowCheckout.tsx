@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { StrKey } from "@stellar/stellar-sdk";
 import {
@@ -404,14 +405,23 @@ export function BookingEscrowCheckout({
               {formatAmount(intent.amount)} is held in escrow until your stay is
               complete.
             </p>
-            <a
-              href={stellarExpertContractUrl(state.contractId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-primary underline"
-            >
-              View escrow on stellar.expert <ExternalLink className="h-3 w-3" />
-            </a>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link
+                href={`/rent/${encodeURIComponent(b.listingId)}/escrow/${encodeURIComponent(state.contractId)}`}
+                className="text-sm font-medium text-primary underline"
+              >
+                View booking status
+              </Link>
+              <a
+                href={stellarExpertContractUrl(state.contractId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm text-primary underline"
+              >
+                View escrow on stellar.expert{" "}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
           </div>,
         );
 

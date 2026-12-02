@@ -134,6 +134,12 @@ it("funds the created escrow and notifies the caller after confirmation", async 
   await screen.findByText("Booking confirmed");
   expect(fakes.deployApi).toHaveBeenCalledTimes(1);
   expect(fakes.fundApi).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByRole("link", { name: "View booking status" }),
+  ).toHaveAttribute(
+    "href",
+    expect.stringMatching(/^\/rent\/[^/]+\/escrow\/[^/]+$/),
+  );
   expect(onFunded).toHaveBeenCalledTimes(1);
   expect(onFunded).toHaveBeenCalledWith(
     expect.objectContaining({

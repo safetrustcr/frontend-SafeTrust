@@ -27,6 +27,7 @@ module.exports = {
   useFundEscrow: hook("fundEscrow"),
   useSendTransaction: hook("sendTransaction"),
   useGetEscrowsFromIndexerBySigner: hook("getEscrowsBySigner"),
+  useGetEscrowFromIndexerByContractIds: hook("getEscrowByContractIds"),
   useUpdateFromTxHash: hook("updateFromTxHash"),
   useUpdateEscrow: hook("updateEscrow"),
   useChangeMilestoneStatus: hook("changeMilestoneStatus"),

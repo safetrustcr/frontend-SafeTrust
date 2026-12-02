@@ -33,6 +33,7 @@ describe("EscrowStatusView", () => {
 
     expect(screen.getByText("La Sabana Luxury Apartment")).toBeInTheDocument();
     expect(screen.getByText("Dec 1 - Dec 5, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
     expect(screen.getByText("2 guests")).toBeInTheDocument();
     expect(screen.getByText("$850")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();

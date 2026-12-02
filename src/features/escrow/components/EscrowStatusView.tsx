@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CopyButton } from "@/components/ui/copy-button";
 import { EscrowStatusBadge } from "@/components/dashboard/EscrowStatusBadge";
+import { useGetEscrowFromIndexerByContractIds } from "@trustless-work/escrow";
+import { DemoBadge } from "@/components/ui/demo-badge";
 import { DEMO_BOOKINGS, type BookingItem } from "@/features/bookings";
 import { stellarExpertContractUrl, getPlatformWalletAddress } from "../config";
 import { cn } from "@/lib/utils";
@@ -29,7 +31,8 @@ export interface EscrowStatusData {
   stayName: string;
   stayImage: string;
   stayDates: string;
-  guestCount: number;
+  /** Unknown for real escrows: the contract does not record it. */
+  guestCount?: number;
   amountLocked: number;
   currency: string;
   status:
@@ -42,6 +45,8 @@ export interface EscrowStatusData {
   };
   contractId: string;
   lastUpdated: string;
+  /** Fixture data, not read from the Trustless Work indexer. */
+  isDemo?: boolean;
 }
 
 export function truncateAddress(address: string): string {
@@ -96,6 +101,7 @@ export function resolveEscrowStatusData(
         hour: "2-digit",
         minute: "2-digit",
       }),
+      isDemo: true,
     };
   }
 
@@ -138,6 +144,86 @@ export function resolveEscrowStatusData(
       hour: "2-digit",
       minute: "2-digit",
     }),
+    isDemo: true,
+  };
+}
+
+const SOROBAN_CONTRACT_ID = /^C[A-Z2-7]{55}$/;
+
+/** Whether an id is an on-chain escrow contract (C…, 56 characters). */
+export const isEscrowContractId = (id: string) => SOROBAN_CONTRACT_ID.test(id);
+
+/** The Trustless Work indexer fields the status page reads. */
+export interface IndexedEscrowSummary {
+  title?: string;
+  description?: string;
+  amount?: number;
+  balance?: number;
+  flags?: { disputed?: boolean; released?: boolean; resolved?: boolean };
+  roles?: {
+    approver?: string;
+    receiver?: string;
+    serviceProvider?: string;
+    platformAddress?: string;
+  };
+  trustline?: { name?: string };
+}
+
+/**
+ * Maps a real escrow from the indexer onto the status page. Checkout writes
+ * the title as "<listing>: N nights" and the description as
+ * "Stay <check-in> → <check-out>" (see buildDeployPayload).
+ */
+export function escrowStatusFromIndexer(
+  escrow: IndexedEscrowSummary,
+  contractId: string,
+  listing?: { name: string; image?: string },
+): EscrowStatusData {
+  const flags = escrow.flags ?? {};
+  const balance = escrow.balance ?? 0;
+
+  let status: EscrowStatusData["status"] = "PENDING";
+  let currentStep = 2;
+  if (flags.released || flags.resolved) {
+    status = "COMPLETED";
+    currentStep = 4;
+  } else if (flags.disputed) {
+    status = "DISPUTED";
+    currentStep = 3;
+  } else if (balance > 0) {
+    status = "FUNDED";
+    currentStep = 3;
+  }
+
+  return {
+    stayName:
+      listing?.name ?? escrow.title?.split(":")[0]?.trim() ?? "Your stay",
+    stayImage: listing?.image ?? "/img/room1.png",
+    stayDates: escrow.description?.replace(/^Stay\s+/, "") ?? "",
+    amountLocked: balance > 0 ? balance : (escrow.amount ?? 0),
+    currency: escrow.trustline?.name ?? "USDC",
+    status,
+    currentStep,
+    parties: {
+      guest: {
+        address: escrow.roles?.approver ?? "",
+        roleLabel: "Guest, funded the escrow",
+      },
+      host: {
+        address: escrow.roles?.receiver ?? escrow.roles?.serviceProvider ?? "",
+        roleLabel: "Host, receives the payout",
+      },
+      platform: {
+        address: escrow.roles?.platformAddress ?? "",
+        roleLabel: "Platform, verifies completion & dispute resolver",
+      },
+    },
+    contractId,
+    lastUpdated: new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    isDemo: false,
   };
 }
 
@@ -247,11 +333,15 @@ export function EscrowStatusView({
   initialData,
   rentalId,
   escrowId,
+  listing,
 }: {
   initialData?: EscrowStatusData | null;
   rentalId: string;
   escrowId: string;
+  /** The booked listing, when the page can resolve it. */
+  listing?: { name: string; image?: string };
 }) {
+  const { getEscrowByContractIds } = useGetEscrowFromIndexerByContractIds();
   const [data, setData] = useState<EscrowStatusData | null | undefined>(
     initialData,
   );
@@ -281,15 +371,41 @@ export function EscrowStatusView({
       return () => clearTimeout(timer);
     }
 
-    const timer = setTimeout(() => {
-      const resolved = resolveEscrowStatusData(escrowId);
-      setData(resolved);
-    }, 400);
+    const demo = resolveEscrowStatusData(escrowId);
+    if (demo || !isEscrowContractId(escrowId)) {
+      const timer = setTimeout(() => setData(demo), 400);
+      return () => clearTimeout(timer);
+    }
 
-    return () => clearTimeout(timer);
+    // A real escrow: read it from the Trustless Work indexer.
+    let cancelled = false;
+    getEscrowByContractIds({ contractIds: [escrowId] })
+      .then((response) => {
+        if (cancelled) return;
+        // Typed as one escrow, but the endpoint answers with a list.
+        const found = (Array.isArray(response) ? response[0] : response) as
+          IndexedEscrowSummary | undefined;
+        setData(
+          found ? escrowStatusFromIndexer(found, escrowId, listing) : null,
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setError("Couldn't load this escrow");
+      });
+    return () => {
+      cancelled = true;
+    };
+    // `listing` and the SDK function are stable for a given page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [escrowId, initialData, retryCount]);
 
   const handleRefresh = () => {
+    // A real escrow is read again from the indexer.
+    if (data && !data.isDemo) {
+      setError(null);
+      setRetryCount((c) => c + 1);
+      return;
+    }
     startRefreshing(() => {
       setError(null);
       setData((prev) =>
@@ -409,8 +525,9 @@ export function EscrowStatusView({
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 border-b pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Escrow Status
+                {data.isDemo && <DemoBadge className="normal-case" />}
               </p>
               <CardTitle className="mt-1 text-xl font-bold">
                 {data.stayName}
@@ -438,16 +555,18 @@ export function EscrowStatusView({
                     {data.stayDates}
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                    Guests
-                  </span>
-                  <p className="text-sm font-medium text-foreground">
-                    {data.guestCount}{" "}
-                    {data.guestCount === 1 ? "guest" : "guests"}
-                  </p>
-                </div>
+                {data.guestCount !== undefined && (
+                  <div className="space-y-1">
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                      Guests
+                    </span>
+                    <p className="text-sm font-medium text-foreground">
+                      {data.guestCount}{" "}
+                      {data.guestCount === 1 ? "guest" : "guests"}
+                    </p>
+                  </div>
+                )}
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-xs text-muted-foreground">
                     Amount locked
