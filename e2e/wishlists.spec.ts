@@ -39,7 +39,7 @@ test.describe("Wishlists", () => {
     await expectPathname(page, "/guest/suggestions");
     await expect(
       page.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const save = page.getByRole("button", {
       name: "Save Luz de Los Yoses Studio to Wishlists",
@@ -65,12 +65,12 @@ test.describe("Wishlists", () => {
     await expect(removeRent).toHaveAttribute("aria-pressed", "true");
 
     await page.getByRole("link", { name: "Wishlists, 1 saved" }).click();
-    await expectPathname(page, "/dashboard/favorites");
+    await expectPathname(page, "/guest/wishlists");
     await expect(page.getByText("1 stay", { exact: true })).toBeVisible();
     await expectHealthyPage(page);
 
     await page.getByRole("link", { name: /saved stays/i }).click();
-    await expectPathname(page, "/dashboard/favorites/saved");
+    await expectPathname(page, "/guest/wishlists/saved");
     await expect(
       page.getByRole("link", { name: /view stay: luz de los yoses studio/i }),
     ).toHaveAttribute("href", "/rent/2");
@@ -93,7 +93,7 @@ test.describe("Wishlists", () => {
     await expectPathname(page, "/guest/suggestions");
     await expect(
       page.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const save = page.getByRole("button", {
       name: "Save Luz de Los Yoses Studio to Wishlists",
@@ -114,7 +114,7 @@ test.describe("Wishlists", () => {
     await gotoApp(second, "/rent");
     await expect(
       second.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const saved = second.getByRole("button", {
       name: "Remove Luz de Los Yoses Studio from Wishlists",
@@ -136,7 +136,7 @@ test.describe("Wishlists", () => {
     await expectPathname(page, "/guest/suggestions");
     await expect(
       page.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const second = await context.newPage();
     const appOrigin = new URL(page.url()).origin;
@@ -150,7 +150,7 @@ test.describe("Wishlists", () => {
     // Wait until the second tab is signed in and its storage listener mounted.
     await expect(
       second.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const secondSave = second.getByRole("button", {
       name: /Luz de Los Yoses Studio/,
@@ -197,7 +197,7 @@ test.describe("Wishlists", () => {
     await expectPathname(page, "/guest/suggestions");
     await expect(
       page.getByRole("link", { name: /^Wishlists/ }),
-    ).toHaveAttribute("href", "/dashboard/favorites");
+    ).toHaveAttribute("href", "/guest/wishlists");
 
     const firstSave = page.getByRole("button", {
       name: "Save Luz de Los Yoses Studio to Wishlists",
@@ -251,9 +251,9 @@ test.describe("Wishlists", () => {
   });
 
   test("unknown wishlist id is a 404", async ({ page }) => {
-    await page.goto("/login?redirect=/dashboard/favorites/other");
+    await page.goto("/login?redirect=/guest/wishlists/other");
     await login(page);
-    await expectPathname(page, "/dashboard/favorites/other");
+    await expectPathname(page, "/guest/wishlists/other");
     await expect(
       page.getByRole("heading", { name: "We couldn't find that page" }),
     ).toBeVisible();

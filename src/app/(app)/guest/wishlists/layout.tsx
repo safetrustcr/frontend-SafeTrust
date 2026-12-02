@@ -13,9 +13,7 @@ export default function GuestWishlistsLayout({
       <Suspense fallback={null}>
         <HotelHeader />
       </Suspense>
-      <PageContainer className="py-6 md:py-8">
-        {children}
-      </PageContainer>
+      <PageContainer className="py-6 md:py-8">{children}</PageContainer>
     </div>
   );
 }

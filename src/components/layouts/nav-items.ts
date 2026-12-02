@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bell,
   Building2,
-  Heart,
   Home,
   Hotel,
   LayoutDashboard,

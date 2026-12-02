@@ -99,7 +99,7 @@ describe("HotelHeader account actions", () => {
     render(<HotelHeader />);
     expect(screen.getByRole("link", { name: "Wishlists" })).toHaveAttribute(
       "href",
-      "/login?redirect=%2Fdashboard%2Ffavorites",
+      "/login?redirect=%2Fguest%2Fwishlists",
     );
   });
 

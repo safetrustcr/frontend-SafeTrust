@@ -43,7 +43,7 @@ describe("AccountMenu signed out", () => {
     );
     expect(screen.getByRole("menuitem", { name: "Wishlists" })).toHaveAttribute(
       "href",
-      "/login?redirect=%2Fdashboard%2Ffavorites",
+      "/login?redirect=%2Fguest%2Fwishlists",
     );
     expect(
       screen.getByRole("menuitem", { name: "Notifications" }),

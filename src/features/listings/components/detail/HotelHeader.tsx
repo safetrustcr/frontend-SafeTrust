@@ -126,8 +126,7 @@ export function RentDropdown({
             <Link
               key={href}
               href={
-                listingSearchParams === undefined ||
-                href === "/guest/wishlists"
+                listingSearchParams === undefined || href === "/guest/wishlists"
                   ? href
                   : listingHref(href, new URLSearchParams(listingSearchParams))
               }
