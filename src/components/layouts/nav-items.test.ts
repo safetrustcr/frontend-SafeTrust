@@ -1,4 +1,4 @@
-import { NAV_ITEMS, isActive } from "./nav-items";
+import { NAV_ITEMS, canSee, hasHostAccess, isActive } from "./nav-items";
 
 const activeLabels = (pathname: string) =>
   NAV_ITEMS.filter((item) => isActive(pathname, item)).map((i) => i.label);
@@ -25,5 +25,36 @@ describe("isActive", () => {
     for (const { href } of NAV_ITEMS) {
       expect(activeLabels(href)).toHaveLength(1);
     }
+  });
+});
+
+describe("canSee and hasHostAccess (#750)", () => {
+  const hostOnly = NAV_ITEMS.filter((item) => item.roles);
+
+  it("marks exactly the four host areas as host-only", () => {
+    expect(hostOnly.map((item) => item.href)).toEqual([
+      "/dashboard/hotels",
+      "/dashboard/hotels/new",
+      "/dashboard/apartments",
+      "/dashboard/apartments/new",
+    ]);
+  });
+
+  it.each([
+    ["guest", ["guest"], false],
+    ["host", ["guest", "host"], true],
+    ["admin", ["admin"], true],
+    ["loading", null, false],
+  ] as const)("a %s sees host-only items: %s", (_, roles, expected) => {
+    for (const item of hostOnly) expect(canSee(item, roles)).toBe(expected);
+    expect(hasHostAccess(roles)).toBe(expected);
+  });
+
+  it("shows unrestricted items to everyone, even while loading", () => {
+    const profile = NAV_ITEMS.find(
+      (item) => item.href === "/dashboard/profile",
+    )!;
+    expect(canSee(profile, null)).toBe(true);
+    expect(canSee(profile, ["guest"])).toBe(true);
   });
 });

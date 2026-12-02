@@ -30,6 +30,7 @@ import { PageContainer } from "@/components/layouts/PageContainer";
 import { GUEST_MESSAGES_HREF } from "@/features/messages";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GeolocationProvider } from "@/providers/GeolocationProvider";
+import { DashboardLinkLabel } from "@/components/navigation/DashboardLinkLabel";
 
 const SELECTED_ID_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 
@@ -100,7 +101,7 @@ function GuestSuggestionsContent() {
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0"
               />
-              Switch to host view
+              <DashboardLinkLabel />
             </Link>
           </Button>
         </nav>

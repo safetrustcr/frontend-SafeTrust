@@ -6,8 +6,9 @@ for (const width of [320, 390, 768, 1280]) {
     for (const route of ["/rent", "/guest/suggestions"]) {
       await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Signed out: the dashboard link does not claim a host view (#750).
       const hostSwitch = page.getByRole("link", {
-        name: "Switch to host view",
+        name: "Go to dashboard",
         exact: true,
       });
       await expect(hostSwitch).toBeVisible();

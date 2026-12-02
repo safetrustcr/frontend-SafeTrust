@@ -111,8 +111,11 @@ test.describe("Email auth journey (mocked Firebase Auth)", () => {
     await submitLogin(page, MOCK_USERS.guest.email, MOCK_USERS.guest.password);
 
     await expect(
-      page.getByRole("heading", { name: "Access denied" }),
+      page.getByRole("heading", { name: "This area is for hosts" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "How to get a host account" }),
+    ).toHaveAttribute("href", "/help/host-guide");
     await expect(page).toHaveURL(/\/dashboard\/hotels/);
   });
 
@@ -126,7 +129,7 @@ test.describe("Email auth journey (mocked Firebase Auth)", () => {
       page.getByRole("heading", { name: "Hotels", level: 1 }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Access denied" }),
+      page.getByRole("heading", { name: "This area is for hosts" }),
     ).toHaveCount(0);
   });
 

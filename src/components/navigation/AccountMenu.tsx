@@ -21,6 +21,7 @@ import {
 import { NetworkChip } from "@/components/ui/NetworkChip";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { hasHostAccess } from "@/components/layouts/nav-items";
 import { ACCOUNT_ROUTES as R, loginHref, registerHref } from "./account-routes";
 
 const initials = (name: string | null, email: string | null) =>
@@ -48,8 +49,7 @@ export function AccountMenu() {
   const protectedHref = (href: string) => (user ? href : loginHref(href));
   // Guests have their own inbox; hosts and admins keep the dashboard one.
   // Signed out, the middleware routes a guest from the dashboard inbox after login.
-  const isHost =
-    user?.roles.includes("host") || user?.roles.includes("admin") || false;
+  const isHost = hasHostAccess(user?.roles);
   const messagesHref = user && !isHost ? R.guestMessages : R.messages;
 
   return (

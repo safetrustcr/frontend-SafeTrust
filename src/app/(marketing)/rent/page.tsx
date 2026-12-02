@@ -42,6 +42,7 @@ import { PageContainer } from "@/components/layouts/PageContainer";
 import Link from "next/link";
 import { RentHelpPanel } from "@/features/help";
 import { cn } from "@/lib/utils";
+import { DashboardLinkLabel } from "@/components/navigation/DashboardLinkLabel";
 
 function RentPageContent() {
   const router = useRouter();
@@ -332,7 +333,7 @@ function RentPageContent() {
                       aria-hidden="true"
                       className="h-4 w-4 shrink-0"
                     />
-                    Switch to host view
+                    <DashboardLinkLabel />
                   </Link>
                 </Button>
 

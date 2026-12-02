@@ -17,22 +17,64 @@ jest.mock("@/components/auth/LogoutButton", () => ({
 }));
 
 // Mock useCurrentUser to avoid triggering Firebase SDK initialisation in tests.
+let mockRoles: string[] = ["guest", "host"];
+let mockLoading = false;
 jest.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
-    user: {
-      uid: "test-user-123",
-      email: "test@example.com",
-      roles: ["guest"],
-      activeRole: "guest",
-    },
-    loading: false,
+    user: mockLoading
+      ? null
+      : {
+          uid: "test-user-123",
+          email: "test@example.com",
+          roles: mockRoles,
+          activeRole: mockRoles.includes("host") ? "host" : "guest",
+        },
+    loading: mockLoading,
   }),
 }));
+
+const HOST_ONLY = ["Hotels", "New Hotel", "My apartments", "New Apartment"];
 
 describe("SideBar", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRoles = ["guest", "host"];
+    mockLoading = false;
     (usePathname as jest.Mock).mockReturnValue("/dashboard");
+  });
+
+  it.each([
+    ["host", ["guest", "host"]],
+    ["admin", ["admin"]],
+  ])("shows the host-only items to a %s", (_, roles) => {
+    mockRoles = roles;
+    render(<SideBar />);
+    for (const label of HOST_ONLY) {
+      expect(
+        screen.getByRole("link", { name: new RegExp(`^${label}`) }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("hides the host-only items from a guest", () => {
+    mockRoles = ["guest"];
+    render(<SideBar />);
+    for (const label of HOST_ONLY) {
+      expect(
+        screen.queryByRole("link", { name: new RegExp(`^${label}`) }),
+      ).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole("link", { name: /profile/i })).toBeInTheDocument();
+  });
+
+  it("keeps the host-only items hidden while auth is loading", () => {
+    mockLoading = true;
+    render(<SideBar />);
+    for (const label of HOST_ONLY) {
+      expect(
+        screen.queryByRole("link", { name: new RegExp(`^${label}`) }),
+      ).not.toBeInTheDocument();
+    }
   });
 
   it("ensures no two nav items share an href", () => {

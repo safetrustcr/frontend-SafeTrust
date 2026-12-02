@@ -102,9 +102,16 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     summary: "List a property and manage offers.",
     sections: [
       {
+        heading: "Get a host account",
+        paragraphs: [
+          "Every new account starts as a guest account: you can book stays, message hosts and save places. Listing hotels and apartments needs the host role.",
+          "To become a host, contact the SafeTrust team. Once the host role is added to your account, sign out and sign in again. Hotels, My apartments and New Apartment then appear in your dashboard menu.",
+        ],
+      },
+      {
         heading: "Switch to host view",
         paragraphs: [
-          "Use “Switch to host view” on /rent to open your dashboard, where you manage your properties.",
+          "Hosts use “Switch to host view” on /rent to open the dashboard, where they manage their properties. Guests see “Go to dashboard” in the same place.",
         ],
       },
       {

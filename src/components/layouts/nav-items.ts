@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Role } from "@/hooks/useCurrentUser";
 import {
   Bell,
   Building2,
@@ -24,7 +25,29 @@ export type NavItem = {
   badge?: "notifications" | "messages";
   /** Feature is a demo whose data is never stored. */
   demo?: boolean;
+  /**
+   * Only users with one of these roles see the item. Mirrors the middleware,
+   * which stays the source of truth for access (#750).
+   */
+  roles?: readonly Role[];
 };
+
+/** Roles that may open the host areas (/dashboard/hotels, /dashboard/apartments). */
+export const HOST_ROLES: readonly Role[] = ["host", "admin"];
+
+/** Whether these roles include host access. `null` while auth is loading. */
+export const hasHostAccess = (roles: readonly Role[] | null | undefined) =>
+  !!roles && HOST_ROLES.some((role) => roles.includes(role));
+
+/**
+ * Whether a user with these roles may see the item. Pass `null` while auth is
+ * loading: role-restricted items stay hidden, so they never flash in and out.
+ */
+export const canSee = (
+  item: NavItem,
+  roles: readonly Role[] | null | undefined,
+) =>
+  !item.roles || (!!roles && item.roles.some((role) => roles.includes(role)));
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/escrow", label: "Escrows", icon: Shield },
@@ -41,12 +64,14 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Hotel,
     matches: ["/dashboard/hotels/"],
     demo: true,
+    roles: HOST_ROLES,
   },
   {
     href: "/dashboard/hotels/new",
     label: "New Hotel",
     icon: PlusCircle,
     demo: true,
+    roles: HOST_ROLES,
   },
   {
     href: "/dashboard/notifications",
@@ -69,11 +94,13 @@ export const NAV_ITEMS: NavItem[] = [
     matches: ["/dashboard/apartments/"],
     // Offers routes are shown as selected by the profile sidebar instead.
     excludes: [/\/offers(\/|$)/],
+    roles: HOST_ROLES,
   },
   {
     href: "/dashboard/apartments/new",
     label: "New Apartment",
     icon: PlusSquare,
+    roles: HOST_ROLES,
   },
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];

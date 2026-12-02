@@ -9,7 +9,7 @@ import { DemoBadge } from "@/components/ui/demo-badge";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { navIconClass, navItemClass } from "./nav-item-styles";
 import { useUnreadNotificationCount } from "@/hooks/useNotifications";
-import { NAV_ITEMS, isActive } from "./nav-items";
+import { NAV_ITEMS, canSee, isActive } from "./nav-items";
 
 interface SideBarProps {
   className?: string;
@@ -28,7 +28,11 @@ export function SideBar({
   const notificationCount = useUnreadNotificationCount();
   // Identity comes from verified Firebase ID token claims, never from a
   // hardcoded mock user or client-controlled storage.
-  const { user } = useCurrentUser();
+  const { user, loading } = useCurrentUser();
+  // Host-only items appear once the roles are known, never during loading.
+  const items = NAV_ITEMS.filter((item) =>
+    canSee(item, loading ? null : user?.roles),
+  );
 
   return (
     <div
@@ -49,7 +53,7 @@ export function SideBar({
     >
       <div className="flex flex-1 flex-col overflow-y-auto scrollbar-soft">
         <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-1 p-2">
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item);
             return (
