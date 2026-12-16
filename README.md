@@ -25,6 +25,7 @@ This repository is the web app. It **runs on its own**: with demo mode on, you d
 git clone https://github.com/<your-user>/frontend-SafeTrust
 cd frontend-SafeTrust
 git remote add upstream https://github.com/safetrustcr/frontend-SafeTrust
+npm install
 nvm use && npm install --global npm@10.9.2   # only if your npm differs
 npm ci
 cp .env.example .env.local
