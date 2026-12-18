@@ -142,4 +142,5 @@ export const DEMO_AGENT_ACTIVITY: AgentActivity = {
   budget: DEMO_AGENT_BUDGET,
   payments: DEMO_AGENT_PAYMENTS,
   approvals: DEMO_APPROVAL_REQUESTS,
+  nextCursor: null,
 };

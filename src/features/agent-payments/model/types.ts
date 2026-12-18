@@ -34,7 +34,8 @@ export interface AgentBudget {
   currency: "USDC";
 }
 
-export type ApprovalStatus = "pending" | "approved" | "declined" | "expired";
+export type ApprovalStatus =
+  "pending" | "approved" | "declined" | "expired" | "used";
 
 export interface ApprovalRequest {
   id: string;
@@ -63,8 +64,11 @@ export interface SpendingLimits {
 }
 
 export interface AgentActivity {
-  wallet: AgentWallet;
+  /** Null when the user has no agent wallet yet. */
+  wallet: AgentWallet | null;
   budget: AgentBudget;
   payments: AgentPayment[];
   approvals: ApprovalRequest[];
+  /** Cursor for the next page of payments; null when there are no more. */
+  nextCursor: string | null;
 }

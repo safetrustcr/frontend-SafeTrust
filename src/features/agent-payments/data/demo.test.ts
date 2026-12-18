@@ -67,9 +67,10 @@ describe("agent payments demo scenario", () => {
   });
 
   it("exposes the demo activity and spending limits", () => {
-    expect(DEMO_AGENT_ACTIVITY.wallet.network).toBe("stellar:testnet");
+    expect(DEMO_AGENT_ACTIVITY.wallet?.network).toBe("stellar:testnet");
     expect(DEMO_AGENT_ACTIVITY.payments).toBe(DEMO_AGENT_PAYMENTS);
     expect(DEMO_AGENT_ACTIVITY.approvals).toBe(DEMO_APPROVAL_REQUESTS);
+    expect(DEMO_AGENT_ACTIVITY.nextCursor).toBeNull();
     expect(DEMO_SPENDING_LIMITS).toEqual({
       maxPerCall: "0.10",
       sessionBudget: "0.15",
