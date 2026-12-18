@@ -60,6 +60,7 @@ const NEUTRAL_GUARDS = [
 // imports RentHelpPanel from its index.
 const FEATURES_BEHIND_INDEX = [
   "account",
+  "agent-payments",
   "apartments",
   "auth",
   "bookings",
