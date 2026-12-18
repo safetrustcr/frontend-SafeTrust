@@ -9,7 +9,10 @@ interface BackButtonProps {
   className?: string;
 }
 
-export const BackButton = ({ fallbackTo = "/", className = "" }: BackButtonProps) => {
+export const BackButton = ({
+  fallbackTo = "/",
+  className = "",
+}: BackButtonProps) => {
   const router = useRouter();
 
   const handleBack = () => {

@@ -1,244 +1,94 @@
-# 🌟 SafeTrust 🌟
+<div align="center">
+<img src="public/img/logo.png" alt="SafeTrust logo" width="80" />
 
-**SafeTrust** is a decentralized P2P escrow platform targeting the hospitality and tourism sector. Powered by the Stellar blockchain via the TrustlessWork API, it replaces traditional deposit systems for hotels, vacation rentals, and booking platforms with trustless smart contracts that hold funds on-chain, release payments automatically on checkout confirmation, and handle disputes through transparent on-chain arbitration giving both guests and hosts a secure, verifiable alternative to legacy payment intermediaries. 🌐✨
+# frontend-SafeTrust
 
----
-## 🚀 **Why Choose SafeTrust?**
+**Decentralized P2P escrow for rentals · Stellar · Trustless Work**
 
-🔐 **Trustless Technology**: Secure and block deposits without intermediaries.
-💾 **Blockchain-Powered Transparency**: Immutable, auditable, and verifiable transactions.
-💱 **Crypto-Payment Support**: Manage cryptocurrency payments safely and efficiently.
-✅ **Automated Refunds**: Streamlined processes ensure refunds and payment releases happen automatically.
+[![CI](https://github.com/safetrustcr/frontend-SafeTrust/actions/workflows/ci.yml/badge.svg)](https://github.com/safetrustcr/frontend-SafeTrust/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](https://opensource.org/licenses/MIT)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
+[![Stellar](https://img.shields.io/badge/Stellar-Blockchain-7B2BF9?logo=stellar)](https://stellar.org)
+[![Trustless Work](https://img.shields.io/badge/Trustless_Work-Escrow-00C2A8)](https://docs.trustlesswork.com)
 
----
+</div>
 
-## 🌟 **Key Features**
+SafeTrust holds rental payments in escrow smart contracts on the **Stellar network**, created through the **[Trustless Work API](https://docs.trustlesswork.com)**. The host is paid when the stay completes, with no intermediary holding the money.
 
-🛠️ **Trustless Escrow**: Funds are securely held in blockchain-based escrow accounts until all terms are met.
+This repository is the web app. It **runs on its own**: with demo mode on, you don't need `backend-SafeTrust`, Hasura or Docker.
 
-🔎 **Blockchain Transparency**: Every transaction is logged on the blockchain for full visibility and accountability. 📜
+## Quick start
 
-💰 **Crypto Payments**: Supports irreversible and secure cryptocurrency payments while reducing risks of fraud or disputes.
-
-🔗 **Trustline Process**: Verified trustlines between parties add an extra layer of transaction security. 🔒
-
-📤 **Automated Refund System**: Ensures funds are automatically released based on the terms of the agreement, with no manual intervention required.
-
----
-
-## ⚙️ **How It Works**
-
-1. **Create Escrow**: The renter creates a secure escrow account. 🏗️
-2. **Fund Escrow**: The deposit is funded by the renter. 💵
-3. **Rental Agreement**: Terms are agreed upon and stored on the blockchain. 📃
-4. **Completion or Cancellation**: Funds are released based on contract outcomes. 🎯
-
----
-
-## 📋 **Getting Started**
-
-### **Prerequisites**
-
-- Node.js v18 or later 🖥️
-- A Stellar blockchain wallet — **Freighter** is recommended 🔐
-- Trustless Work API access ([docs here](https://docs.trustlesswork.com/trustless-work)) 📖
-- A Firebase project with **Email/Password** authentication enabled ([Firebase Console](https://console.firebase.google.com)) 🔥
-
-> 🧩 **This repo runs standalone.** `frontend-SafeTrust` does **not** require `backend-SafeTrust` to be running locally. It connects directly to a live Hasura GraphQL endpoint and to Firebase — both are remote services reachable over the network, not local processes you need to start. See [Architecture: Standalone vs. Monorepo](#-architecture-standalone-vs-monorepo) below for the full explanation.
-
----
-
-### **Installation**
-
-**1️⃣ Fork and clone the repository**
+**Requirements:** Node.js 20.18–22.x (`.nvmrc` selects 22), npm 10.9.2, and a Stellar wallet such as [Freighter](https://freighter.app) for escrow flows.
 
 ```bash
-git clone https://github.com/<your_user>/frontend-SafeTrust
+git clone https://github.com/<your-user>/frontend-SafeTrust
 cd frontend-SafeTrust
 git remote add upstream https://github.com/safetrustcr/frontend-SafeTrust
-```
-
-**2️⃣ Install dependencies**
-
-```bash
 npm install
-```
-
-**3️⃣ Set up environment variables**
-
-```bash
+nvm use && npm install --global npm@10.9.2   # only if your npm differs
+npm ci
 cp .env.example .env.local
 ```
 
-Then open `.env.local` and fill in each value — follow the **Environment Variables** section below step by step. Do not commit `.env.local`; it is already covered by `.gitignore`.
+In `.env.local`, set at least:
 
-**4️⃣ Start the development server**
-
-```bash
-npm run dev
-```
-
-```
-   ▲ Next.js 15.5.15
-   - Local:        http://localhost:3000
-   - Network:      http://192.168.x.x:3000
-   - Environments: .env
-
- ✓ Starting...
- ✓ Ready in 4s
-```
-
-This repo runs on **port 3000 by default**. You only need to override the port with `npm run dev -- --port 3001` if you are *also* running `landing-SafeTrust` locally at the same time — see [Port Conventions](#-port-conventions) below.
-
----
-
-### **Environment Variables**
-
-Every environment variable lives in `.env.local` (never committed to git). Use `.env.example` as the template — copy it first, then fill in each block below one at a time.
-
-#### 🔥 1. Firebase Client SDK
-
-These six values come from **Firebase Console → Project Settings → Your apps → Web app → SDK setup and configuration → Config**, and are required for Login, Register, and session auth to work:
-
-```bash
-NEXT_PUBLIC_FIREBASE_API_KEY=<your apiKey>
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=<your-project-id>.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=<your-project-id>
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=<your-project-id>.firebasestorage.app
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=<your messagingSenderId>
-NEXT_PUBLIC_FIREBASE_APP_ID=<your appId>
-```
-
-> ℹ️ These are public, browser-safe values — Firebase ships them to the client by design, and the `NEXT_PUBLIC_` prefix is what makes Next.js expose them to the bundle. The real security boundary is **Firebase Security Rules**, not secrecy of these values. They are **not** the Firebase Admin SDK private key, which belongs only in `backend-SafeTrust` and must never appear here.
-
-Make sure **Email/Password** sign-in is enabled in **Authentication → Sign-in method** for Register and Login to work. 📚 [Firebase Auth docs](https://firebase.google.com/docs/auth)
-
----
-
-#### 🌐 2. TrustlessWork API (Optional, don't need it yet)
-
-```bash
-NEXT_PUBLIC_API_URL=https://api.trustlesswork.com
-NEXT_PUBLIC_API_KEY=<your_trustlesswork_api_key>
-NEXT_PUBLIC_TRUSTLESS_API_URL=https://api.trustlesswork.com
-NEXT_PUBLIC_TRUSTLESS_API_URL_DEV=https://dev.api.trustlesswork.com
+```dotenv
+NEXT_PUBLIC_DEMO_MODE=true          # demo listings, messages and dashboards; no backend needed
+NEXT_PUBLIC_FIREBASE_API_KEY=…      # plus the other five NEXT_PUBLIC_FIREBASE_* values
 NEXT_PUBLIC_TRUSTLESS_NETWORK=testnet
 ```
 
-- Obtain `NEXT_PUBLIC_API_KEY` from your [TrustlessWork dashboard](https://docs.trustlesswork.com/trustless-work)
-- Always use `testnet` for `NEXT_PUBLIC_TRUSTLESS_NETWORK` in local development — never point local dev at `mainnet`
-
----
-
-#### 🗄️ 3. Hasura GraphQL
-
 ```bash
-NEXT_PUBLIC_HASURA_GRAPHQL_URL=<your Hasura GraphQL endpoint>/v1/graphql
+npm run dev    # http://localhost:3000
 ```
 
-This points to a **Hasura GraphQL endpoint** — typically the shared SafeTrust Hasura instance, reachable over the network. You do **not** need to clone, run, or Dockerize `backend-SafeTrust` to develop on this repo; just point this variable at a working Hasura URL and the frontend talks to it directly.
+Every other variable, and how to get the Firebase, Trustless Work and wallet-auth values, is in **[docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)**.
 
-> 🔒 **`HASURA_GRAPHQL_ADMIN_SECRET` must never be set in this repository.** The frontend authenticates against Hasura via a **Firebase JWT**, not the admin secret. The admin secret grants unrestricted read/write access to the entire database and belongs **only** in `backend-SafeTrust`'s server-side environment — never in a `NEXT_PUBLIC_*` variable, never in `.env.local` here, and never committed anywhere. See `src/config/apollo.ts` for how the JWT-based auth header is attached to GraphQL requests.
->
-> If you ever see `NEXT_PUBLIC_HASURA_ADMIN_SECRET` or similar in a `.env` file in this repo, treat it as a security incident — remove it and rotate the secret in `backend-SafeTrust` immediately.
+> [!WARNING]
+> Use `testnet` for development. A production build without `NEXT_PUBLIC_TRUSTLESS_NETWORK` defaults to **mainnet** (real funds).
 
----
+## Commands
 
-### **Complete `.env.local` example**
+| Command                           | What it does                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Dev server on port 3000 (`dev:turbo` for Turbopack)                                             |
+| `npm run build` / `npm start`     | Production build / serve it                                                                     |
+| `npm run check`                   | **Run before every PR:** lint, typecheck, unit tests with coverage, Knip, build, bundle budgets |
+| `npm test`                        | Jest unit and integration tests                                                                 |
+| `npm run test:e2e`                | Playwright on mobile and desktop (`test:e2e:ui` for the UI)                                     |
+| `npm run lint` · `lint:fix`       | ESLint, zero warnings (also checks thin pages)                                                  |
+| `npm run typecheck`               | TypeScript, no output                                                                           |
+| `npm run format` · `format:check` | Prettier                                                                                        |
+| `npm run knip`                    | Unused files, exports and dependencies                                                          |
 
-```bash
-# Firebase Client SDK (public, browser-safe — see section 1 above)
-NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy...
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project-id.firebasestorage.app
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789012
-NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789012:web:abcdef123456
+How the test suites work, and how to debug a CI failure: **[docs/TESTING.md](docs/TESTING.md)**.
 
-# TrustlessWork API  (Optional, don't need it yet)
-NEXT_PUBLIC_API_URL=https://api.trustlesswork.com
-NEXT_PUBLIC_API_KEY=your_trustlesswork_api_key
-NEXT_PUBLIC_TRUSTLESS_API_URL=https://api.trustlesswork.com
-NEXT_PUBLIC_TRUSTLESS_API_URL_DEV=https://dev.api.trustlesswork.com
-NEXT_PUBLIC_TRUSTLESS_NETWORK=testnet
+## Stack
 
-# Hasura GraphQL (a reachable endpoint — backend-SafeTrust does NOT need to run locally; NO admin secret here, ever)
-NEXT_PUBLIC_HASURA_GRAPHQL_URL=https://your-hasura-instance.example.com/v1/graphql
-```
+Next.js 15 (App Router) · TypeScript · Tailwind CSS · Firebase Authentication · Stellar Wallets Kit (Freighter, Albedo, LOBSTR, xBull) · Trustless Work · Hasura GraphQL (optional backend) · Sentry (optional) · Jest · Playwright
 
----
+## Documentation
 
-### **🧩 Architecture: Standalone vs. Monorepo**
+| Topic                                                  | Document                                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| Environment variables and service setup                | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)                 |
+| Testing and CI                                         | [docs/TESTING.md](docs/TESTING.md)                         |
+| Contributing: rules, PR checklist, branch names        | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)               |
+| Layers, module boundaries, import rules                | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)               |
+| How escrow works (UI, wallet, Trustless Work, Stellar) | [docs/ESCROW_ARCHITECTURE.md](docs/ESCROW_ARCHITECTURE.md) |
+| Mock → backend integration plan                        | [docs/INTEGRATION_ROADMAP.md](docs/INTEGRATION_ROADMAP.md) |
+| Theme tokens                                           | [docs/design/theme-tokens.md](docs/design/theme-tokens.md) |
+| User-facing Help articles (`/help`)                    | [docs/help/](docs/help/README.md)                          |
 
-SafeTrust ships as three separate repositories, but they can be run in two different ways depending on what you're working on:
+**Related repositories:** [`backend-SafeTrust`](https://github.com/safetrustcr/backend-SafeTrust) (Hasura, Postgres, webhooks) · `dApp-SafeTrust` (frontend and backend together, for full-stack work).
 
-| Setup | What runs | When to use it |
-|---|---|---|
-| **`frontend-SafeTrust` standalone** (this repo) | Only `npm run dev` here. Connects to a remote/shared Hasura GraphQL endpoint and Firebase. No local backend, no Docker. | UI work, component development, dashboard features — most contributor tasks |
-| **`dApp-SafeTrust` monorepo** | Both frontend **and** backend (Hasura, Postgres, webhook service) run together via the monorepo's own tooling | Full-stack work that touches schema, mutations, or webhook behavior |
-| **`backend-SafeTrust` standalone** | Only the backend (Hasura + Postgres + webhook via Docker Compose), run independently | Backend-only contributors who don't need the UI |
+## Contributing
 
-**For this repo (`frontend-SafeTrust`), you only need:**
+1. Pick an issue and branch from `main`, as described in [CONTRIBUTING](docs/CONTRIBUTING.md#branch-naming).
+2. Use [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…). Husky runs lint-staged and commitlint for you.
+3. Run `npm run check`, then open a PR against `main` that links the issue it closes.
 
-1. The six Firebase env vars (section 1 above)
-2. The TrustlessWork API vars (section 2 above)
-3. A working `NEXT_PUBLIC_HASURA_GRAPHQL_URL` pointing at a reachable Hasura instance (section 3 above)
-4. `npm run dev`
+## License
 
-You do **not** need to clone or run `backend-SafeTrust` to work on this repo. If you want a fully local, isolated backend instead of the shared instance, you can still clone `backend-SafeTrust` separately and point `NEXT_PUBLIC_HASURA_GRAPHQL_URL` at `http://localhost:8080/v1/graphql` — but that's optional, not a requirement to get this repo running.
-
----
-
-### **🔢 Port Conventions**
-
-This only matters if you're running **multiple SafeTrust repos at the same time** on the same machine (for example, `frontend-SafeTrust` alongside `landing-SafeTrust`). If you're only running this repo, `npm run dev` on its default port (`3000`) is all you need.
-
-| Repo | Port | Start command |
-|---|---|---|
-| `landing-SafeTrust` | `3000` | `npm run dev` |
-| `frontend-SafeTrust` (this repo) | `3000` (default) — use `3001` only if `landing-SafeTrust` is also running | `npm run dev` or `npm run dev -- --port 3001` |
-| `backend-SafeTrust` (optional, local backend) | `4000` (webhook), `8080` (Hasura) | `docker compose up -d` |
-
-If you start this repo on the default port while `landing-SafeTrust` is already running on `3000`, your browser may silently load the landing page instead of the dApp — and any runtime errors you see will actually belong to the landing repo, not this one.
-
----
-
-## 🛠️ **Tech Stack**
-
-- **Frontend**: TypeScript, Next.js 15, Tailwind CSS
-- **Auth**: Firebase Authentication (Email/Password, Google OAuth)
-- **GraphQL**: Apollo Client 4, Hasura GraphQL Engine
-- **Blockchain**: Stellar, TrustlessWork API
-- **Wallet**: Freighter, Albedo, LOBSTR
-
----
-
-## 🧪 **Testing Infrastructure**
-
-This project uses Jest, React Testing Library, and Cypress for comprehensive testing.
-
-### **Running Tests**
-
-```bash
-npm test              # unit and integration tests
-npm run test:e2e      # E2E tests (Cypress)
-npm run test:coverage # coverage report
-```
-
-### **Test Structure**
-
-- Unit and integration tests live in `__tests__` directories or as `.test.ts(x)` files next to the code they test
-- E2E tests live in `cypress/e2e/`
-- API requests are mocked via Mock Service Worker (MSW) — handlers in `mocks/handlers.ts`
-
----
-
-## 🎨 **Design Mockup**
-
-[SafeTrust Figma](https://www.figma.com/design/CVg9hoim0f1FIlozIar7ZZ/SafeTrust?node-id=0-1&node-type=canvas&t=LCzPmGeJfVxCMWTT-0)
-
----
-
-🌟 **Join SafeTrust today and revolutionize the way you manage P2P transactions!** 🌟
-
----
+[MIT](https://opensource.org/license/MIT) © 2026 SafeTrust

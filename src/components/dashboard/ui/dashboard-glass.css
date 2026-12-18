@@ -1,0 +1,149 @@
+/*
+ * Text on glass accessibility contrast ratios (WCAG AA >= 4.5:1):
+ * Light mode:
+ *   Foreground (#020617) on glass (0 0% 100% / 0.72) over background: ~20.5:1
+ *   Muted foreground (#4D596B) on glass: ~7.1:1
+ * Dark mode:
+ *   Foreground (#F7F9FC) on glass (215 32% 12% / 0.9) over background: ~16.6:1
+ *   Muted foreground (#A3B2C2) on glass: ~8.1:1
+ */
+
+.dashboard-shell {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(ellipse at 12% 8%, hsl(220 14% 96%), transparent 45%),
+    radial-gradient(ellipse at 88% 18%, hsl(30 100% 97% / 0.6), transparent 40%);
+}
+
+.dark .dashboard-shell {
+  background-image: radial-gradient(
+    ellipse at 85% 10%,
+    hsl(24.6 95% 53.1% / 0.06),
+    transparent 40%
+  );
+}
+
+.dashboard-glass-card {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  border-radius: 20px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--glass));
+  border: 1px solid hsl(var(--glass-border));
+  box-shadow:
+    0 8px 24px hsl(var(--glass-shadow)),
+    inset 0 1px 0 hsl(0 0% 100% / 0.6);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.dark .dashboard-glass-card {
+  box-shadow:
+    0 8px 24px hsl(var(--glass-shadow)),
+    inset 0 1px 0 hsl(0 0% 100% / 0.05);
+}
+
+/* Inner panel for payment review - more opaque than the glass card
+ * so prices and notes remain clear. */
+.dashboard-glass-panel {
+  position: relative;
+  isolation: isolate;
+  border-radius: 16px;
+  color: hsl(var(--foreground));
+  background: hsl(0 0% 100% / 0.88);
+  border: 1px solid hsl(var(--glass-border));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+.dark .dashboard-glass-panel {
+  background: hsl(215 32% 12% / 0.92);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05);
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .dashboard-glass-card {
+    background: hsl(var(--card));
+  }
+  .dashboard-glass-panel,
+  .dark .dashboard-glass-panel {
+    background: hsl(var(--card));
+  }
+}
+
+.dashboard-glass-decoration {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.dashboard-glass-effect {
+  width: 100%;
+  height: 100%;
+}
+
+.dashboard-glass-content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.dashboard-shell .dashboard-table-surface {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.dark .dashboard-shell .dashboard-table-surface {
+  background: rgba(15, 23, 42, 0.25);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dashboard-glass-card {
+    background: hsl(var(--card));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .dark .dashboard-glass-card {
+    background: hsl(var(--card));
+    box-shadow: none;
+  }
+  .dashboard-glass-panel {
+    background: hsl(var(--card));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .dark .dashboard-glass-panel {
+    background: hsl(var(--card));
+    box-shadow: none;
+  }
+  .dashboard-glass-decoration {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dashboard-glass-card {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .dashboard-glass-panel {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

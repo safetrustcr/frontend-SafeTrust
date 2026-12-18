@@ -1,85 +1,127 @@
 import type { ReactNode } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./table";
 
-export interface ResponsiveTableColumn<T> {
+export type Column<T> = {
   key: string;
-  label: string;
-  render: (row: T) => ReactNode;
-}
+  header: string;
+  cell: (row: T) => ReactNode;
+  primary?: boolean;
+  hideOnMobile?: boolean;
+  className?: string;
+};
 
 interface ResponsiveTableProps<T> {
-  columns: ResponsiveTableColumn<T>[];
+  columns: Column<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
-  renderFooter?: ReactNode;
+  rowActions?: (row: T) => ReactNode;
+  emptyMessage?: string;
+  /** Where row actions go on mobile cards. Desktop is unchanged. */
+  mobileActions?: "header" | "footer";
 }
 
 export function ResponsiveTable<T>({
   columns,
   rows,
   getRowKey,
-  renderFooter,
+  rowActions,
+  emptyMessage = "No results found.",
+  mobileActions = "header",
 }: ResponsiveTableProps<T>) {
+  const primary = columns.find((column) => column.primary) ?? columns[0];
+
+  if (!primary) return null;
+
   return (
     <>
-      <div className="hidden overflow-hidden rounded-xl border md:block">
-        <table className="w-full table-fixed text-left text-sm">
-          <thead className="bg-muted/50 text-xs text-muted-foreground">
-            <tr>
+      <div className="hidden overflow-x-auto md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
               {columns.map((column) => (
-                <th key={column.key} className="px-3 py-3 font-medium">
-                  {column.label}
-                </th>
+                <TableHead key={column.key} className={column.className}>
+                  {column.header}
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={getRowKey(row)} className="border-t">
-                {columns.map((column) => (
-                  <td key={column.key} className="break-words px-3 py-3">
-                    {column.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-          {renderFooter && (
-            <tfoot className="border-t bg-muted/30">
-              <tr>
-                <td colSpan={columns.length} className="px-3 py-3">
-                  {renderFooter}
-                </td>
-              </tr>
-            </tfoot>
-          )}
-        </table>
+              {rowActions && (
+                <TableHead className="text-right">Actions</TableHead>
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length + (rowActions ? 1 : 0)}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  {emptyMessage}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow key={getRowKey(row)}>
+                  {columns.map((column) => (
+                    <TableCell key={column.key} className={column.className}>
+                      {column.cell(row)}
+                    </TableCell>
+                  ))}
+                  {rowActions && (
+                    <TableCell className="text-right">
+                      {rowActions(row)}
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
-      <div className="space-y-3 md:hidden">
-        {rows.map((row) => (
-          <article
-            key={getRowKey(row)}
-            className="min-w-0 rounded-xl border bg-card p-4"
-          >
-            <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3">
-              {columns.map((column) => (
-                <div key={column.key} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">
-                    {column.label}
-                  </dt>
-                  <dd className="mt-1 break-words text-sm">
-                    {column.render(row)}
-                  </dd>
+
+      {rows.length === 0 ? (
+        <p className="p-6 text-center text-sm text-muted-foreground md:hidden">
+          {emptyMessage}
+        </p>
+      ) : (
+        <ul className="space-y-3 p-3 md:hidden">
+          {rows.map((row) => (
+            <li key={getRowKey(row)} className="rounded-xl border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 break-words font-medium">
+                  {primary.cell(row)}
                 </div>
-              ))}
-            </dl>
-          </article>
-        ))}
-        {renderFooter && (
-          <div className="rounded-xl border bg-muted/30 px-4 py-3 text-sm">
-            {renderFooter}
-          </div>
-        )}
-      </div>
+                {mobileActions === "header" && rowActions?.(row)}
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {columns
+                  .filter(
+                    (column) => column !== primary && !column.hideOnMobile,
+                  )
+                  .map((column) => (
+                    <div key={column.key} className="contents">
+                      <dt className="text-muted-foreground">{column.header}</dt>
+                      <dd className="min-w-0 break-words text-right">
+                        {column.cell(row)}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+              {mobileActions === "footer" && rowActions && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {rowActions(row)}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
