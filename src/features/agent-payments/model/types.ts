@@ -72,3 +72,10 @@ export interface AgentActivity {
   /** Cursor for the next page of payments; null when there are no more. */
   nextCursor: string | null;
 }
+
+/**
+ * Lifecycle of a single approval as far as the screen can observe it
+ * locally. The persisted lifecycle stays `ApprovalStatus`; this only tracks
+ * the demo interaction.
+ */
+export type ApprovalPhase = "pending" | "approving" | "approved" | "declined";
