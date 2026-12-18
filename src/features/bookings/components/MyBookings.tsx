@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, Compass, Building, ArrowRight } from "lucide-react";
+import { Calendar, Compass, Building, ArrowRight, Bot } from "lucide-react";
 import { PageHeader } from "@/components/layouts/PageHeader";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EscrowStatusBadge } from "@/components/dashboard/EscrowStatusBadge";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -26,6 +27,18 @@ const FILTER_TABS: FilterTab[] = [
 export interface MyBookingsProps {
   initialBookings?: BookingItem[];
   userRoles?: ("guest" | "host")[];
+}
+
+function AgentBookingBadge() {
+  return (
+    <Badge
+      variant="outline"
+      className="inline-flex items-center gap-1 border-info/30 bg-info/10 px-2 py-0.5 text-[11px] font-medium text-info"
+    >
+      <Bot className="h-3 w-3 shrink-0" aria-hidden="true" />
+      Booked by your assistant
+    </Badge>
+  );
 }
 
 export function MyBookings({
@@ -328,8 +341,13 @@ export function MyBookings({
                           {booking.currency}
                         </span>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <EscrowStatusBadge status={booking.status} />
+                      <td className="px-5 py-4">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <EscrowStatusBadge status={booking.status} />
+                          {booking.createdVia === "agent" && (
+                            <AgentBookingBadge />
+                          )}
+                        </div>
                       </td>
                       <td className="px-5 py-4 text-right whitespace-nowrap">
                         <Button
@@ -393,7 +411,12 @@ export function MyBookings({
                             {booking.currency}
                           </span>
                         </p>
-                        <EscrowStatusBadge status={booking.status} />
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <EscrowStatusBadge status={booking.status} />
+                          {booking.createdVia === "agent" && (
+                            <AgentBookingBadge />
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>

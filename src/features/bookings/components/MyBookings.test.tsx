@@ -30,6 +30,7 @@ const TEST_BOOKINGS: BookingItem[] = [
     role: "guest",
     escrowId: "escrow-1",
     hostName: "Alberto Casas",
+    createdVia: "agent",
   },
   {
     id: "trip-2",
@@ -43,6 +44,7 @@ const TEST_BOOKINGS: BookingItem[] = [
     status: "COMPLETED",
     role: "guest",
     escrowId: "escrow-2",
+    createdVia: "web",
   },
   {
     id: "host-1",
@@ -243,6 +245,39 @@ describe("MyBookings component", () => {
     expect(
       screen.getAllByText("La Sabana Luxury Apartment").length,
     ).toBeGreaterThan(0);
+  });
+
+  it("shows the assistant badge only for agent-created bookings in both layouts", () => {
+    render(
+      <MyBookings initialBookings={TEST_BOOKINGS} userRoles={["guest"]} />,
+    );
+
+    // One in the desktop table row and one in the mobile card for trip-1.
+    const badges = screen.getAllByText("Booked by your assistant");
+    expect(badges).toHaveLength(2);
+    for (const badge of badges) {
+      expect(badge).toHaveClass("bg-info/10", "border-info/30", "text-info");
+      expect(badge.querySelector("svg")).toBeInTheDocument();
+    }
+  });
+
+  it("leaves web bookings without the assistant badge", () => {
+    render(
+      <MyBookings initialBookings={[TEST_BOOKINGS[1]]} userRoles={["guest"]} />,
+    );
+
+    expect(
+      screen.queryByText("Booked by your assistant"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leaves bookings without createdVia without the assistant badge", () => {
+    render(<MyBookings initialBookings={TEST_BOOKINGS} userRoles={["host"]} />);
+
+    expect(
+      screen.queryByText("Booked by your assistant"),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText("Guest: John Smith").length).toBeGreaterThan(0);
   });
 
   it("navigates to the escrow status page on clicking View", () => {
