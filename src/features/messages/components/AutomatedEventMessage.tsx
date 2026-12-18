@@ -1,4 +1,12 @@
-import { Shield, CheckCircle, AlertCircle, DollarSign } from "lucide-react";
+import {
+  Shield,
+  CheckCircle,
+  AlertCircle,
+  DollarSign,
+  Clock,
+  Bot,
+  XCircle,
+} from "lucide-react";
 
 type AutomatedMessage = {
   id: string;
@@ -30,6 +38,26 @@ const EVENT_STYLES: Record<
     icon: AlertCircle,
     iconClass: "text-destructive",
     surfaceClass: "border-destructive/20 bg-destructive/10",
+  },
+  agent_hold_placed: {
+    icon: Clock,
+    iconClass: "text-info",
+    surfaceClass: "border-info/20 bg-info/10",
+  },
+  agent_booking_created: {
+    icon: Bot,
+    iconClass: "text-info",
+    surfaceClass: "border-info/20 bg-info/10",
+  },
+  agent_deposit_approved: {
+    icon: CheckCircle,
+    iconClass: "text-success",
+    surfaceClass: "border-success/20 bg-success/10",
+  },
+  agent_deposit_declined: {
+    icon: XCircle,
+    iconClass: "text-muted-foreground",
+    surfaceClass: "border-border bg-muted",
   },
   default: {
     icon: Shield,
