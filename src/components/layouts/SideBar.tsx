@@ -1,7 +1,14 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Bell, Building2, Heart, Home, PlusSquare, Shield, Users } from "lucide-react";
+import {
+  Bell,
+  Bot,
+  Building2,
+  Heart,
+  Shield,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/auth/LogoutButton";
@@ -95,6 +102,23 @@ export function SideBar({
           {/* Tooltip for rail mode */}
           <span className="hidden md:group-hover:block lg:group-hover:hidden absolute left-14 bg-popover text-popover-foreground px-2 py-1 rounded shadow-md text-xs z-50 whitespace-nowrap">
             Notifications
+          </span>
+        </Link>
+        <Link
+          href="/dashboard/agent"
+          onClick={onClose}
+          aria-label="AI assistant"
+          className={cn(
+            "flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors duration-200 w-full group relative dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white",
+            (pathname === "/dashboard/agent" ||
+              pathname.startsWith("/dashboard/agent/")) &&
+              "bg-blue-100 font-medium text-blue-900 dark:bg-gray-800 dark:text-white",
+          )}
+        >
+          <Bot className="w-6 h-6 shrink-0 dark:text-gray-400" />
+          <span className="md:hidden lg:block">AI assistant</span>
+          <span className="hidden md:group-hover:block lg:group-hover:hidden absolute left-14 bg-popover text-popover-foreground px-2 py-1 rounded shadow-md text-xs z-50 whitespace-nowrap">
+            AI assistant
           </span>
         </Link>
         <Link
