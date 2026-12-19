@@ -42,6 +42,8 @@ export function ApprovalStatusView({
   const settledRef = React.useRef<HTMLDivElement | null>(null);
   const wasConfirming = React.useRef(false);
 
+  const isSettled = phase === "approved" || phase === "declined";
+
   // Both buttons are gone once the request settles, so focus moves to the
   // outcome message instead of falling back to <body>.
   React.useEffect(() => {
@@ -51,15 +53,15 @@ export function ApprovalStatusView({
   }, [phase]);
 
   // Escape or "Keep request" closes the dialog; the trigger takes focus back
-  // so the keyboard user is not dropped at the top of the page.
+  // so the keyboard user is not dropped at the top of the page. After a
+  // confirmed decline both buttons are gone, so the settled message below owns
+  // focus instead: focusing a detached trigger would land on <body>.
   React.useEffect(() => {
-    if (wasConfirming.current && !isConfirmingDecline) {
+    if (wasConfirming.current && !isConfirmingDecline && !isSettled) {
       declineButtonRef.current?.focus();
     }
     wasConfirming.current = isConfirmingDecline;
-  }, [isConfirmingDecline]);
-
-  const isSettled = phase === "approved" || phase === "declined";
+  }, [isConfirmingDecline, isSettled]);
 
   return (
     <div className={className}>
