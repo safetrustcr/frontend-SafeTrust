@@ -225,6 +225,30 @@ describe("ApprovalStatusView", () => {
     expect(screen.getByRole("button", { name: /^decline$/i })).toBeEnabled();
   });
 
+  it("moves focus to the expired note when an approval attempt ends past the deadline", async () => {
+    render(
+      <ApprovalStatusView
+        request={baseRequest({
+          expiresAt: new Date(Date.now() + 1_000).toISOString(),
+        })}
+        payerWallet={PAYER_WALLET}
+      />,
+    );
+
+    await act(async () => {
+      screen.getByRole("button", { name: /approve deposit/i }).click();
+    });
+
+    // The waiting state removed both buttons; the window closes mid-pause.
+    await act(async () => {
+      jest.advanceTimersByTime(DEMO_APPROVE_DELAY_MS + 1_000);
+    });
+
+    expect(
+      screen.getByText(/expired requests cannot be approved/i),
+    ).toHaveFocus();
+  });
+
   it("moves focus to the outcome once a decline is confirmed", async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     render(
@@ -240,6 +264,26 @@ describe("ApprovalStatusView", () => {
       .getByText(/declined, demo only/i)
       .closest('[role="status"]');
     expect(outcome).toHaveFocus();
+  });
+  it("moves focus back to Approve when the demo is replayed", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <ApprovalStatusView request={baseRequest()} payerWallet={PAYER_WALLET} />,
+    );
+
+    await act(async () => {
+      screen.getByRole("button", { name: /approve deposit/i }).click();
+      jest.advanceTimersByTime(DEMO_APPROVE_DELAY_MS);
+    });
+
+    // The replay button removes itself, so focus has to return to the card.
+    await user.click(
+      screen.getByRole("button", { name: /run the demo again/i }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: /approve deposit/i }),
+    ).toHaveFocus();
   });
 });
 

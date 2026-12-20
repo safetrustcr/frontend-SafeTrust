@@ -33,15 +33,33 @@ export function DeclineDialog({
   onConfirm,
 }: DeclineDialogProps) {
   const [reason, setReason] = React.useState("");
+  // Set when the dialog closes because the decline was confirmed.
+  const confirmedRef = React.useRef(false);
 
   // Each new visit starts clean so a stale note never rides along.
   React.useEffect(() => {
-    if (!open) setReason("");
+    if (!open) {
+      setReason("");
+      confirmedRef.current = false;
+    }
   }, [open]);
+
+  const handleConfirm = () => {
+    confirmedRef.current = true;
+    onConfirm();
+  };
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        // Confirming a decline unmounts the Decline button. Radix would then
+        // restore focus to that detached element and drop the keyboard user on
+        // <body>; the card's settled message owns focus instead.
+        onCloseAutoFocus={(event) => {
+          if (confirmedRef.current) event.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Decline this request?</DialogTitle>
           <DialogDescription>
@@ -79,7 +97,7 @@ export function DeclineDialog({
             type="button"
             variant="destructive"
             className="h-11"
-            onClick={onConfirm}
+            onClick={handleConfirm}
           >
             Decline request
           </Button>

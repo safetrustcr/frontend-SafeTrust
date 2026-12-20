@@ -28,6 +28,8 @@ export interface ApprovalCardProps {
   onDecline: () => void;
   /** Focus returns here after the decline dialog closes. */
   declineButtonRef?: React.RefObject<HTMLButtonElement | null>;
+  /** Focus lands here when a replay puts the card back in its first frame. */
+  approveButtonRef?: React.RefObject<HTMLButtonElement | null>;
   /**
    * Focus target for the settling message. Confirming a decline unmounts the
    * Decline button, so focus has to move somewhere that still exists.
@@ -82,6 +84,7 @@ export function ApprovalCard({
   onApprove,
   onDecline,
   declineButtonRef,
+  approveButtonRef,
   settledRef,
   className,
 }: ApprovalCardProps) {
@@ -204,6 +207,7 @@ export function ApprovalCard({
         {isPending && (
           <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
             <Button
+              ref={approveButtonRef}
               type="button"
               className="h-11 w-full sm:w-auto sm:min-w-40"
               onClick={onApprove}

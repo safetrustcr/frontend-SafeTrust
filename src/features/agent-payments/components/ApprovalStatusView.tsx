@@ -39,8 +39,12 @@ export function ApprovalStatusView({
   } = useApprovalDemo(request);
 
   const declineButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const approveButtonRef = React.useRef<HTMLButtonElement | null>(null);
   const settledRef = React.useRef<HTMLDivElement | null>(null);
+  const expiredNoteRef = React.useRef<HTMLParagraphElement | null>(null);
   const wasConfirming = React.useRef(false);
+  const wasApproving = React.useRef(false);
+  const wasSettled = React.useRef(false);
 
   const isSettled = phase === "approved" || phase === "declined";
 
@@ -51,6 +55,27 @@ export function ApprovalStatusView({
       settledRef.current?.focus();
     }
   }, [phase]);
+
+  // The demo pause can outlast the window: the phase then returns to pending
+  // with the buttons still unmounted, so focus would fall to <body> and the
+  // expiry would never be announced. Focus the expired note for that one
+  // transition only; the note is also rendered for a fixture that was already
+  // expired on load, and that must not steal focus.
+  React.useEffect(() => {
+    if (wasApproving.current && phase === "pending" && isExpired) {
+      expiredNoteRef.current?.focus();
+    }
+    wasApproving.current = phase === "approving";
+  }, [phase, isExpired]);
+
+  // "Run the demo again" unmounts itself. Focus moves back into the card so a
+  // keyboard user restarts from the Approve button instead of <body>.
+  React.useEffect(() => {
+    if (wasSettled.current && phase === "pending" && !isExpired) {
+      approveButtonRef.current?.focus();
+    }
+    wasSettled.current = isSettled;
+  }, [phase, isExpired, isSettled]);
 
   // Escape or "Keep request" closes the dialog; the trigger takes focus back
   // so the keyboard user is not dropped at the top of the page. After a
@@ -74,6 +99,7 @@ export function ApprovalStatusView({
         onApprove={approve}
         onDecline={requestDecline}
         declineButtonRef={declineButtonRef}
+        approveButtonRef={approveButtonRef}
         settledRef={settledRef}
       />
 
@@ -110,8 +136,13 @@ export function ApprovalStatusView({
 
       {!canApprove && phase === "pending" && isExpired && (
         <p
+          ref={expiredNoteRef}
           id="approval-expired-note"
-          className="mt-3 text-xs text-muted-foreground"
+          role="status"
+          // Focus target after an approval attempt ends past the deadline.
+          // The countdown itself is not a live region: it updates every second.
+          tabIndex={-1}
+          className="mt-3 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Nothing was paid. Expired requests cannot be approved.
         </p>
