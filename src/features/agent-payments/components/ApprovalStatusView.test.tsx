@@ -20,6 +20,7 @@ const baseRequest = (
 ): ApprovalRequest => ({
   id: "approval-test",
   status: "pending",
+  reservationId: "res-test-817",
   apartment: {
     id: "demo-apartment-villa-arenal-vista",
     name: "Villa Arenal Vista",
@@ -53,7 +54,9 @@ describe("ApprovalStatusView", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /approve the deposit/i }),
+      screen.getByRole("heading", {
+        name: /your assistant wants to reserve villa arenal vista/i,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText("Villa Arenal Vista")).toBeInTheDocument();
     expect(screen.getByText(/Jan 14 to Jan 17/)).toBeInTheDocument();
@@ -63,6 +66,21 @@ describe("ApprovalStatusView", () => {
     expect(screen.getByText("150.00 USDC")).toBeInTheDocument();
     // Nothing claims a settlement happened while the request is pending.
     expect(screen.queryByText(/demo only/i)).not.toBeInTheDocument();
+  });
+
+  it("explains the escrow and links the fee breakdown from the card", () => {
+    render(
+      <ApprovalStatusView request={baseRequest()} payerWallet={PAYER_WALLET} />,
+    );
+
+    expect(
+      screen.getByText(
+        /the deposit goes into escrow\. the host gets it after check-in\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /how fees work/i }),
+    ).toBeInTheDocument();
   });
 
   it("counts down to the expiry instead of printing a static deadline", () => {
@@ -93,7 +111,8 @@ describe("ApprovalStatusView", () => {
       screen.getByRole("button", { name: /approve deposit/i }).click();
     });
 
-    expect(screen.getByText(/approving the deposit/i)).toBeInTheDocument();
+    // The approving phase reuses the escrow wallet state.
+    expect(screen.getByText(/confirming on stellar/i)).toBeInTheDocument();
     // The waiting state must not claim a wallet signature happened.
     expect(screen.getByText(/no wallet is connected/i)).toBeInTheDocument();
     expect(
@@ -105,10 +124,15 @@ describe("ApprovalStatusView", () => {
     });
 
     expect(
-      screen.getByText(/deposit approved, demo only/i),
+      screen.getByText(
+        /deposit approved\. your assistant can finish the booking\./i,
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(/approving the deposit/i),
+      screen.getByRole("link", { name: /go to the booking/i }),
+    ).toHaveAttribute("href", "/dashboard/escrow/res-test-817");
+    expect(
+      screen.queryByText(/confirming on stellar/i),
     ).not.toBeInTheDocument();
   });
 
@@ -143,7 +167,7 @@ describe("ApprovalStatusView", () => {
     await act(async () => {
       screen.getByRole("button", { name: /approve deposit/i }).click();
     });
-    expect(screen.getByText(/approving the deposit/i)).toBeInTheDocument();
+    expect(screen.getByText(/confirming on stellar/i)).toBeInTheDocument();
 
     // The demo pause outlasts the window, so the timer has to re-check it.
     await act(async () => {
@@ -174,7 +198,11 @@ describe("ApprovalStatusView", () => {
     expect(
       screen.getByText(/the reason stays in this browser/i),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/declined, demo only/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        /you declined\. your assistant will not book this stay\./i,
+      ),
+    ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /keep request/i }));
 
@@ -196,7 +224,11 @@ describe("ApprovalStatusView", () => {
     await user.click(screen.getByRole("button", { name: /^decline$/i }));
     await user.click(screen.getByRole("button", { name: /decline request/i }));
 
-    expect(screen.getByText(/declined, demo only/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /you declined\. your assistant will not book this stay\./i,
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /approve deposit/i }),
     ).not.toBeInTheDocument();
@@ -261,7 +293,7 @@ describe("ApprovalStatusView", () => {
     // The Decline button is gone; focus has to land on the message that
     // replaced it.
     const outcome = screen
-      .getByText(/declined, demo only/i)
+      .getByText(/you declined\. your assistant will not book this stay\./i)
       .closest('[role="status"]');
     expect(outcome).toHaveFocus();
   });

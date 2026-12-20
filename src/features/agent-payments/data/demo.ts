@@ -85,6 +85,13 @@ const villaArenalVista = {
   imageUrl: "/img/hotel/hotel1.jpg",
 };
 
+/**
+ * Reservation the demo approvals belong to. The approved state links to its
+ * booking page (`/dashboard/escrow/[id]`), the same route the escrow table
+ * sends a guest to.
+ */
+const DEMO_RESERVATION_ID = "res-817";
+
 const CHECK_IN = "2027-01-14T15:00:00Z";
 const CHECK_OUT = "2027-01-17T11:00:00Z";
 
@@ -92,6 +99,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-pending",
     status: "pending",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,
@@ -105,6 +113,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-approved",
     status: "approved",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,
@@ -118,6 +127,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-expired",
     status: "expired",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,

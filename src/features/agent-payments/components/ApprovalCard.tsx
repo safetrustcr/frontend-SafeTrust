@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
+  ArrowRight,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -12,6 +14,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import {
+  computeBookingPrice,
+  HowFeesWorkPopover,
+  type BookingPriceBreakdown,
+} from "@/features/escrow";
 import { cn } from "@/lib/utils";
 import { formatUsdc, shortAddress } from "../model/format";
 import type { ApprovalPhase, ApprovalRequest } from "../model/types";
@@ -75,6 +82,32 @@ export function nightsBetween(checkIn: string, checkOut: string): number {
   return Math.max(0, Math.round((end - start) / DAY_MS));
 }
 
+/**
+ * Price breakdown for the `HowFeesWorkPopover` next to the escrow line.
+ *
+ * The approval fixture already carries the final guest total, so it is passed
+ * as the subtotal override with no tax on top: the popover then explains the
+ * fees that come off the host's payout at release without changing the amount
+ * the guest approves here. Deposit + remaining still add up to that total.
+ */
+function approvalPriceBreakdown(
+  request: ApprovalRequest,
+  nights: number,
+): BookingPriceBreakdown {
+  const total = Number(request.total);
+  const safeTotal = Number.isFinite(total) && total > 0 ? total : 0;
+  const safeNights = nights > 0 ? nights : 1;
+
+  return computeBookingPrice({
+    nightlyRate: safeTotal / safeNights,
+    nights: safeNights,
+    guests: 1,
+    subtotalOverride: safeTotal,
+    taxRate: 0,
+    feeOption: "host",
+  });
+}
+
 export function ApprovalCard({
   request,
   phase,
@@ -93,6 +126,7 @@ export function ApprovalCard({
   const isApproving = phase === "approving";
   const nights = nightsBetween(request.checkIn, request.checkOut);
   const deposit = formatUsdc(request.deposit);
+  const price = approvalPriceBreakdown(request, nights);
   const heading =
     phase === "approved"
       ? "Deposit approved"
@@ -100,7 +134,7 @@ export function ApprovalCard({
         ? "Request declined"
         : isExpired
           ? "This request expired"
-          : "Approve the deposit";
+          : `Your assistant wants to reserve ${apartment.name}`;
 
   return (
     <section
@@ -181,7 +215,18 @@ export function ApprovalCard({
           </div>
         </dl>
 
-        <p className="mt-3 text-xs text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck
+              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            The deposit goes into escrow. The host gets it after check-in.
+          </p>
+          <HowFeesWorkPopover price={price} triggerText="How fees work" />
+        </div>
+
+        <p className="mt-2 text-xs text-muted-foreground">
           Your assistant would pay {deposit} from {shortAddress(payerWallet)} to
           hold the reservation. Nothing else moves without you.
         </p>
@@ -246,12 +291,19 @@ export function ApprovalCard({
             />
             <div className="text-sm">
               <p className="font-medium text-foreground">
-                Deposit approved, demo only
+                Deposit approved. Your assistant can finish the booking.
               </p>
               <p className="mt-0.5 text-muted-foreground">
-                Your assistant can now hold {apartment.name} for {deposit}. No
-                funds moved and nothing was saved.
+                {deposit} was approved for {apartment.name}. Demo only: no funds
+                moved and nothing was saved.
               </p>
+              <Link
+                href={`/dashboard/escrow/${encodeURIComponent(request.reservationId)}`}
+                className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
+              >
+                Go to the booking
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         )}
@@ -269,10 +321,12 @@ export function ApprovalCard({
               aria-hidden="true"
             />
             <div className="text-sm">
-              <p className="font-medium text-foreground">Declined, demo only</p>
+              <p className="font-medium text-foreground">
+                You declined. Your assistant will not book this stay.
+              </p>
               <p className="mt-0.5 text-muted-foreground">
-                Your assistant was told not to pay. The hold is released and
-                nothing was charged.
+                Demo only: your assistant was told not to pay, the hold is
+                released and nothing was charged.
               </p>
             </div>
           </div>

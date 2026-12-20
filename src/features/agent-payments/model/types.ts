@@ -40,6 +40,12 @@ export type ApprovalStatus =
 export interface ApprovalRequest {
   id: string;
   status: ApprovalStatus;
+  /**
+   * Reservation the deposit belongs to (`reservation_id` in the agent
+   * approval API). The approved state links to it so the guest can follow the
+   * booking the assistant was allowed to finish.
+   */
+  reservationId: string;
   apartment: {
     id: string;
     name: string;

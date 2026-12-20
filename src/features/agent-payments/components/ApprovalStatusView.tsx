@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WalletSigningState } from "@/features/escrow";
 import { ApprovalCard } from "./ApprovalCard";
 import { DeclineDialog } from "./DeclineDialog";
 import { useApprovalDemo } from "../hooks/useApprovalDemo";
@@ -104,22 +104,14 @@ export function ApprovalStatusView({
       />
 
       {phase === "approving" && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-4 flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4"
-        >
-          <Loader2
-            className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary"
-            aria-hidden="true"
-          />
-          <div className="text-sm">
-            <p className="font-medium text-foreground">Approving the deposit</p>
-            <p className="mt-0.5 text-muted-foreground">
-              Demo only: no wallet is connected, so nothing is signed, sent or
-              charged. This is a fixed pause of about a second.
-            </p>
-          </div>
+        <div className="mt-4 space-y-2">
+          {/* The same wallet state the escrow flow uses, so the deposit reads
+              like every other on-chain step of the epic. */}
+          <WalletSigningState status="submitting" actionTitle="Deposit" />
+          <p className="text-xs text-muted-foreground">
+            Demo only: no wallet is connected, so nothing is signed, sent or
+            charged. This is a fixed pause of about a second.
+          </p>
         </div>
       )}
 
