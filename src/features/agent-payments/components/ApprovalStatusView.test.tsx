@@ -75,7 +75,7 @@ describe("ApprovalStatusView", () => {
 
     expect(
       screen.getByText(
-        /the deposit goes into escrow\. the host gets it after check-in\./i,
+        /the deposit goes into escrow until check-out\. the host gets it after check-out\./i,
       ),
     ).toBeInTheDocument();
     expect(
@@ -111,8 +111,8 @@ describe("ApprovalStatusView", () => {
       screen.getByRole("button", { name: /approve deposit/i }).click();
     });
 
-    // The approving phase reuses the escrow wallet state.
-    expect(screen.getByText(/confirming on stellar/i)).toBeInTheDocument();
+    // The waiting state is the demo's own, not the escrow wallet state.
+    expect(screen.getByText(/approving the deposit \(demo\)/i)).toBeInTheDocument();
     // The waiting state must not claim a wallet signature happened.
     expect(screen.getByText(/no wallet is connected/i)).toBeInTheDocument();
     expect(
@@ -132,7 +132,7 @@ describe("ApprovalStatusView", () => {
       screen.getByRole("link", { name: /go to the booking/i }),
     ).toHaveAttribute("href", "/dashboard/escrow/res-test-817");
     expect(
-      screen.queryByText(/confirming on stellar/i),
+      screen.queryByText(/approving the deposit \(demo\)/i),
     ).not.toBeInTheDocument();
   });
 
@@ -167,7 +167,7 @@ describe("ApprovalStatusView", () => {
     await act(async () => {
       screen.getByRole("button", { name: /approve deposit/i }).click();
     });
-    expect(screen.getByText(/confirming on stellar/i)).toBeInTheDocument();
+    expect(screen.getByText(/approving the deposit \(demo\)/i)).toBeInTheDocument();
 
     // The demo pause outlasts the window, so the timer has to re-check it.
     await act(async () => {

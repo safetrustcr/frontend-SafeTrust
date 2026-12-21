@@ -23,9 +23,58 @@ function resolveContractId(escrowId: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Reservations the demo screens link to. The approval demo sends the guest to
+ * `/dashboard/escrow/res-817`, so that id has to resolve to the same stay the
+ * approval showed instead of the generic fallback invoice.
+ */
+const DEMO_RESERVATION_ESCROWS = new Map<string, Partial<StubEscrowDetail>>([
+  [
+    "res-817",
+    {
+      invoiceNumber: "INV817-01-014",
+      amount: 150,
+      paymentBatchTitle: "Booking deposit",
+      subject: "Hotel stay — Villa Arenal Vista",
+      issued: "14 January 2027",
+      dueDate: "14 January 2027",
+      notes:
+        "Deposit of $45.00 held in escrow until check-out on 17 January 2027.",
+      billedTo: "Demo guest",
+      billingDetails: "Villa Arenal Vista · 3 nights · 14–17 January 2027",
+      products: [
+        {
+          product: "Stay (3 nights)",
+          pricePerMonth: "$105.00",
+          deposit: "$45.00",
+        },
+      ],
+      subtotal: "$150.00",
+      discount: "$0",
+      total: "$150.00",
+      tenant: {
+        name: "Demo guest",
+        wallet: "GB5Z7CE4Z6PERXJQQ5HNVQ3TP3ZGLP6SEI3QE3KHFNWZDHC5VWKVZX7X",
+        email: "guest@example.com",
+        rentalDate: "14 January 2027",
+        depositAmount: "$45.00",
+      },
+      beneficiary: {
+        name: "Villa Arenal Vista",
+        wallet: "MJE...XN32",
+        email: "host@example.com",
+        releasedDate: "17 January 2027",
+        depositAmount: "$45.00",
+        phone: "+1 (555) 010-4200",
+      },
+      apartment: { name: "Villa Arenal Vista", image: "/img/hotel/hotel1.jpg" },
+    },
+  ],
+]);
+
 // TODO: replace with useQuery(GET_ESCROW_BY_ID) in GraphQL wiring issue
 export function getStubEscrow(escrowId: string): StubEscrowDetail {
-  return {
+  const base: StubEscrowDetail = {
     id: escrowId,
     contractId: resolveContractId(escrowId),
     invoiceNumber: "INV4257-09-012",
@@ -84,4 +133,6 @@ export function getStubEscrow(escrowId: string): StubEscrowDetail {
     claimsPlaceholder: "Describe any claims or notes for this release…",
     apartment: { name: "La sabana apartment", image: "/img/room1.png" },
   };
+  const reservation = DEMO_RESERVATION_ESCROWS.get(escrowId);
+  return reservation ? { ...base, ...reservation } : base;
 }

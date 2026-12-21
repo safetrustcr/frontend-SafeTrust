@@ -85,17 +85,16 @@ export function nightsBetween(checkIn: string, checkOut: string): number {
 /**
  * Price breakdown for the `HowFeesWorkPopover` next to the escrow line.
  *
- * The approval fixture already carries the final guest total, so it is passed
- * as the subtotal override with no tax on top: the popover then explains the
- * fees that come off the host's payout at release without changing the amount
- * the guest approves here. Deposit + remaining still add up to that total.
+ * Only the deposit is escrowed now, so the popover is built from the deposit
+ * the guest is approving here, not from the full stay total: the remaining
+ * balance is charged later and must not read as already locked in escrow.
  */
 function approvalPriceBreakdown(
   request: ApprovalRequest,
   nights: number,
 ): BookingPriceBreakdown {
-  const total = Number(request.total);
-  const safeTotal = Number.isFinite(total) && total > 0 ? total : 0;
+  const escrowed = Number(request.deposit);
+  const safeTotal = Number.isFinite(escrowed) && escrowed > 0 ? escrowed : 0;
   const safeNights = nights > 0 ? nights : 1;
 
   return computeBookingPrice({
@@ -221,9 +220,13 @@ export function ApprovalCard({
               className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
-            The deposit goes into escrow. The host gets it after check-in.
+            The deposit goes into escrow until check-out. The host gets it after check-out.
           </p>
-          <HowFeesWorkPopover price={price} triggerText="How fees work" />
+          <HowFeesWorkPopover
+            price={price}
+            triggerText="How fees work"
+            triggerClassName="min-h-11 px-1"
+          />
         </div>
 
         <p className="mt-2 text-xs text-muted-foreground">
