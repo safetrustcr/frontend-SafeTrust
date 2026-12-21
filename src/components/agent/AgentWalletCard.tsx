@@ -2,6 +2,7 @@
 
 import { Check, Copy, ExternalLink, Wallet } from "lucide-react";
 import { useState } from "react";
+import { STELLAR_NETWORK_NAME } from "@/lib/stellar/network";
 import { NetworkChip } from "./NetworkChip";
 
 const agentWalletAddress =
@@ -10,6 +11,8 @@ const agentWalletAddress =
 export function AgentWalletCard() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const explorerNetwork =
+    STELLAR_NETWORK_NAME === "mainnet" ? "public" : "testnet";
   const shortAddress = `${agentWalletAddress.slice(0, 6)}...${agentWalletAddress.slice(-4)}`;
 
   const copyAddress = async () => {
@@ -64,9 +67,9 @@ export function AgentWalletCard() {
         </code>
       )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <NetworkChip network="public" />
+        <NetworkChip network={explorerNetwork} />
         <a
-          href={`https://stellar.expert/explorer/public/account/${agentWalletAddress}`}
+          href={`https://stellar.expert/explorer/${explorerNetwork}/account/${agentWalletAddress}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"

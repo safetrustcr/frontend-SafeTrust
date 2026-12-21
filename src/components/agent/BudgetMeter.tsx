@@ -31,7 +31,7 @@ export function BudgetMeter({ spent, limit }: BudgetMeterProps) {
         <div
           className={cn(
             "h-full rounded-full transition-[width]",
-            isNearLimit ? "bg-red-600" : "bg-blue-600",
+            isNearLimit ? "bg-destructive" : "bg-primary",
           )}
           style={{ width: `${clampedPercentage}%` }}
         />

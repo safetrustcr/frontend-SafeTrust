@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
+import { STELLAR_NETWORK_NAME } from "@/lib/stellar/network";
 import type { PaidCall, PaymentStatus } from "./types";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 import { ProtocolChip } from "./ProtocolChip";
@@ -11,8 +12,10 @@ type StatusFilter = PaymentStatus | "all";
 
 const formatAmount = (amount: number) => `${amount.toFixed(2)} USDC`;
 
-const explorerTransactionUrl = (hash: string) =>
-  `https://stellar.expert/explorer/public/tx/${hash}`;
+const explorerTransactionUrl = (hash: string) => {
+  const network = STELLAR_NETWORK_NAME === "mainnet" ? "public" : "testnet";
+  return `https://stellar.expert/explorer/${network}/tx/${hash}`;
+};
 
 interface PaidCallsTableProps {
   calls: PaidCall[];

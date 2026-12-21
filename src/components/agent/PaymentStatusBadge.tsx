@@ -1,7 +1,10 @@
 import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "./types";
 
-const statusDetails: Record<PaymentStatus, { label: string; className: string }> = {
+const statusDetails: Record<
+  PaymentStatus,
+  { label: string; className: string }
+> = {
   settled: {
     label: "Settled",
     className:
@@ -9,13 +12,11 @@ const statusDetails: Record<PaymentStatus, { label: string; className: string }>
   },
   pending: {
     label: "Pending",
-    className:
-      "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300",
+    className: "border-primary/20 bg-primary/10 text-primary",
   },
   released: {
     label: "Released (hold ended)",
-    className:
-      "border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300",
+    className: "border-border bg-muted text-muted-foreground",
   },
   failed: {
     label: "Failed",
