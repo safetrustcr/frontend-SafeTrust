@@ -1,0 +1,13 @@
+import { ProfileSettingsSidebar } from "@/components/dashboard/profile/ProfileSettingsSidebar";
+import { SpendingLimitsForm } from "@/features/agent-payments";
+
+export default function AgentProfilePage() {
+  return (
+    <div className="flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm md:flex-row">
+      <ProfileSettingsSidebar className="w-full border-b border-border md:w-44 md:shrink-0 md:border-b-0 md:border-r" />
+      <div className="min-w-0 flex-1 p-6 lg:p-8">
+        <SpendingLimitsForm />
+      </div>
+    </div>
+  );
+}
