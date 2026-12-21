@@ -2,10 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
-import {
-  ResponsiveTable,
-  type ResponsiveTableColumn,
-} from "@/components/ui/responsive-table";
+import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import type { PaidCall, PaymentStatus } from "./types";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 import { ProtocolChip } from "./ProtocolChip";
@@ -35,31 +32,35 @@ export function PaidCallsTable({ calls }: PaidCallsTableProps) {
     0,
   );
 
-  const columns: ResponsiveTableColumn<PaidCall>[] = [
-    { key: "date", label: "Date", render: (call) => call.date },
-    { key: "kind", label: "What it was", render: (call) => call.kind },
-    { key: "stay", label: "Stay", render: (call) => call.stay },
+  const columns: Column<PaidCall>[] = [
+    { key: "date", header: "Date", cell: (call) => call.date },
+    { key: "kind", header: "What it was", cell: (call) => call.kind },
+    { key: "stay", header: "Stay", cell: (call) => call.stay },
     {
       key: "protocol",
-      label: "Protocol",
-      render: (call) => <ProtocolChip protocol={call.protocol} />,
+      header: "Protocol",
+      cell: (call) => <ProtocolChip protocol={call.protocol} />,
     },
-    { key: "amount", label: "Amount", render: (call) => formatAmount(call.amount) },
+    {
+      key: "amount",
+      header: "Amount",
+      cell: (call) => formatAmount(call.amount),
+    },
     {
       key: "status",
-      label: "Status",
-      render: (call) => <PaymentStatusBadge status={call.status} />,
+      header: "Status",
+      cell: (call) => <PaymentStatusBadge status={call.status} />,
     },
     {
       key: "transaction",
-      label: "Transaction",
-      render: (call) => (
+      header: "Transaction",
+      cell: (call) => (
         <a
           href={explorerTransactionUrl(call.transactionHash)}
           target="_blank"
           rel="noreferrer"
           aria-label={`View transaction for ${call.kind} on Stellar Expert`}
-          className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+          className="inline-flex items-center gap-1 text-primary hover:underline"
         >
           View
           <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
@@ -102,8 +103,8 @@ export function PaidCallsTable({ calls }: PaidCallsTableProps) {
         columns={columns}
         rows={visibleCalls}
         getRowKey={(call) => call.id}
-        renderFooter={footer}
       />
+      {footer}
     </section>
   );
 }

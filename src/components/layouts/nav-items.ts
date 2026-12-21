@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { Role } from "@/hooks/useCurrentUser";
 import {
+  Bot,
   Bell,
   Building2,
   Home,
@@ -86,6 +87,7 @@ export const NAV_ITEMS: NavItem[] = [
     badge: "messages",
     matches: ["/dashboard/messages/"],
   },
+  { href: "/dashboard/agent", label: "AI assistant", icon: Bot },
   { href: "/dashboard/users", label: "Users", icon: Users },
   {
     href: "/dashboard/apartments",

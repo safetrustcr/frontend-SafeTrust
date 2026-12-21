@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AlertCircle, Bot } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AgentWalletCard } from "./AgentWalletCard";
@@ -37,15 +36,15 @@ export function AgentActivityPage({
       </header>
 
       {pendingApprovalId && (
-        <Link
-          href={`/dashboard/agent/approvals/${pendingApprovalId}`}
-          className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-950/60"
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4 text-primary"
         >
           <AlertCircle aria-hidden="true" className="h-5 w-5 shrink-0" />
           <span className="font-medium">
             Your assistant is waiting for your approval
           </span>
-        </Link>
+        </div>
       )}
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
@@ -56,13 +55,11 @@ export function AgentActivityPage({
       {showEmptyState ? (
         <EmptyState
           title="Your assistant has not paid for anything yet"
+          description="This demo starts with no paid activity."
           action={
-            <Link
-              href="/ai-assistant"
-              className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-            >
-              Explore the AI assistant
-            </Link>
+            <span className="text-sm font-medium text-muted-foreground">
+              Demo preview
+            </span>
           }
         />
       ) : (
@@ -70,12 +67,9 @@ export function AgentActivityPage({
       )}
 
       <div className="flex justify-end">
-        <Link
-          href="/dashboard/profile/agent"
-          className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <span className="text-sm font-medium text-muted-foreground">
           Change limits
-        </Link>
+        </span>
       </div>
     </div>
   );
