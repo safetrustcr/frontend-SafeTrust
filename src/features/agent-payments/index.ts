@@ -14,6 +14,22 @@ export {
   DEMO_AGENT_BUDGET,
   DEMO_AGENT_PAYMENTS,
   DEMO_AGENT_WALLET,
+  DEMO_APPROVAL_ID,
   DEMO_APPROVAL_REQUESTS,
+  DEMO_EXPIRED_APPROVAL_ID,
   DEMO_SPENDING_LIMITS,
+  getDemoApprovalRequest,
 } from "./data/demo";
+
+// Deposit approval screen
+export { ApprovalCard, formatStayDate } from "./components/ApprovalCard";
+export type { ApprovalCardProps } from "./components/ApprovalCard";
+export { ApprovalStatusView } from "./components/ApprovalStatusView";
+export type { ApprovalStatusViewProps } from "./components/ApprovalStatusView";
+export { DeclineDialog } from "./components/DeclineDialog";
+export type { DeclineDialogProps } from "./components/DeclineDialog";
+export {
+  DEMO_APPROVE_DELAY_MS,
+  useApprovalDemo,
+} from "./hooks/useApprovalDemo";
+export type { UseApprovalDemoResult } from "./hooks/useApprovalDemo";

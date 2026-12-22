@@ -40,6 +40,12 @@ export type ApprovalStatus =
 export interface ApprovalRequest {
   id: string;
   status: ApprovalStatus;
+  /**
+   * Reservation the deposit belongs to (`reservation_id` in the agent
+   * approval API). The approved state links to it so the guest can follow the
+   * booking the assistant was allowed to finish.
+   */
+  reservationId: string;
   apartment: {
     id: string;
     name: string;
@@ -72,3 +78,10 @@ export interface AgentActivity {
   /** Cursor for the next page of payments; null when there are no more. */
   nextCursor: string | null;
 }
+
+/**
+ * Lifecycle of a single approval as far as the screen can observe it
+ * locally. The persisted lifecycle stays `ApprovalStatus`; this only tracks
+ * the demo interaction.
+ */
+export type ApprovalPhase = "pending" | "approving" | "approved" | "declined";

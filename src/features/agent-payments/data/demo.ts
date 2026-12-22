@@ -85,6 +85,13 @@ const villaArenalVista = {
   imageUrl: "/img/hotel/hotel1.jpg",
 };
 
+/**
+ * Reservation the demo approvals belong to. The approved state links to its
+ * booking page (`/dashboard/escrow/[id]`), the same route the escrow table
+ * sends a guest to.
+ */
+const DEMO_RESERVATION_ID = "res-817";
+
 const CHECK_IN = "2027-01-14T15:00:00Z";
 const CHECK_OUT = "2027-01-17T11:00:00Z";
 
@@ -92,6 +99,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-pending",
     status: "pending",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,
@@ -105,6 +113,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-approved",
     status: "approved",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,
@@ -118,6 +127,7 @@ export const DEMO_APPROVAL_REQUESTS: ApprovalRequest[] = [
   {
     id: "demo-approval-expired",
     status: "expired",
+    reservationId: DEMO_RESERVATION_ID,
     apartment: villaArenalVista,
     checkIn: CHECK_IN,
     checkOut: CHECK_OUT,
@@ -144,3 +154,53 @@ export const DEMO_AGENT_ACTIVITY: AgentActivity = {
   approvals: DEMO_APPROVAL_REQUESTS,
   nextCursor: null,
 };
+
+/** Demo approval the screen opens on: still inside its window. */
+export const DEMO_APPROVAL_ID = "demo-approval-pending";
+
+/** Demo approval whose window has already closed. */
+export const DEMO_EXPIRED_APPROVAL_ID = "demo-approval-expired";
+
+/**
+ * Minutes of window a pending demo approval gets. This module is evaluated
+ * once per server process, so an expiry baked into the fixture at module load
+ * would be stale by the time a request renders. The pending deadline is
+ * therefore derived on every lookup instead of being frozen at import.
+ */
+const DEMO_APPROVAL_WINDOW_MINUTES = 15;
+
+const DEMO_APPROVALS_BY_ID: ReadonlyMap<string, ApprovalRequest> = new Map(
+  DEMO_APPROVAL_REQUESTS.map((request) => [request.id, request]),
+);
+
+/**
+ * Route ids the PR documents (`/dashboard/agent/approvals/approval-817` and
+ * `approval-817-expired`) mapped onto the fixtures above. A `Map` keeps the
+ * alias lookup off the prototype chain for the same reason as the one below.
+ */
+const DEMO_ROUTE_ALIASES: ReadonlyMap<string, string> = new Map([
+  ["approval-817", DEMO_APPROVAL_ID],
+  ["approval-817-expired", DEMO_EXPIRED_APPROVAL_ID],
+]);
+
+/**
+ * Returns the demo approval for `id`, or `null` when the id is unknown so the
+ * route can render its 404 instead of inventing a request.
+ *
+ * The lookup goes through a `Map`, so ids that only exist on
+ * `Object.prototype` (`__proto__`, `constructor`, `toString`) miss instead of
+ * resolving to an inherited value and rendering a request that does not
+ * exist.
+ */
+export function getDemoApprovalRequest(id: string): ApprovalRequest | null {
+  const request = DEMO_APPROVALS_BY_ID.get(DEMO_ROUTE_ALIASES.get(id) ?? id);
+  if (!request) return null;
+  if (request.status !== "pending") return request;
+  // Live deadline: the window starts now, not when this module loaded, so a
+  // long-running server still hands out a pending request that can be
+  // approved. `isoAt` would reuse the module-load clock and be stale.
+  const expiresAt = new Date(
+    Date.now() + DEMO_APPROVAL_WINDOW_MINUTES * 60_000,
+  ).toISOString();
+  return { ...request, expiresAt };
+}
