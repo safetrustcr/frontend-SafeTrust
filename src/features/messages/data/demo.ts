@@ -90,6 +90,25 @@ export function getDemoMessages(
   const guest = guestOf(uid);
   const host = hostOf(listing);
 
+  const agentEvents = [
+    {
+      event_type: "agent_hold_placed",
+      body: `Your assistant held ${listing.name} until 14:45`,
+    },
+    {
+      event_type: "agent_booking_created",
+      body: `Your assistant booked ${listing.name}`,
+    },
+    {
+      event_type: "agent_deposit_approved",
+      body: `Your assistant approved the deposit for ${listing.name}`,
+    },
+    {
+      event_type: "agent_deposit_declined",
+      body: `Your assistant declined the deposit for ${listing.name}`,
+    },
+  ];
+
   return [
     {
       isDemo: true,
@@ -111,6 +130,16 @@ export function getDemoMessages(
       created_at: new Date(baseTime + 60000).toISOString(),
       sender: { ...host, email: `${host.id}@demo.invalid` },
     },
+    ...agentEvents.map((event, index) => ({
+      isDemo: true as const,
+      id: `demo-message-${listing.id}-${index + 3}`,
+      body: event.body,
+      is_automated: true,
+      event_type: event.event_type,
+      read_at: null,
+      created_at: new Date(baseTime + (index + 2) * 60000).toISOString(),
+      sender: { ...host, email: `${host.id}@demo.invalid` },
+    })),
   ];
 }
 

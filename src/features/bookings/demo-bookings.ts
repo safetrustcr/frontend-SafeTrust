@@ -12,6 +12,8 @@ export interface BookingItem {
   escrowId: string;
   guestName?: string;
   hostName?: string;
+  /** Matches `created_via` in backend-SafeTrust#942. */
+  createdVia?: "web" | "agent";
 }
 
 export const DEMO_BOOKINGS: BookingItem[] = [
@@ -28,6 +30,7 @@ export const DEMO_BOOKINGS: BookingItem[] = [
     role: "guest",
     escrowId: "CA3D5KRYMCMFZVACNOHQPB2DBQLPRDHTPH5VFFH75BLTXFTRYVVPOCCZ",
     hostName: "Alberto Casas",
+    createdVia: "agent",
   },
   {
     id: "trip-2",

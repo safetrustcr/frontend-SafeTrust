@@ -2,7 +2,8 @@
   "entry": [
     "src/app/**/{page,layout,loading,error,not-found,global-error,route,template,default}.{js,jsx,ts,tsx}",
     "src/middleware.{js,ts}",
-    "next.config.{js,ts,mjs}"
+    "next.config.{js,ts,mjs}",
+    "src/features/*/index.{ts,tsx}"
   ],
   "project": ["src/**/*.{js,jsx,ts,tsx}"],
   "ignore": ["src/components/ui/**", "src/components/tw-blocks/**"],
