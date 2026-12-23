@@ -1,12 +1,18 @@
-import type { Metadata } from "next";
-import { AiAssistantLanding } from "@/features/agent-payments";
-
-export const metadata: Metadata = {
-  title: "Book with your AI assistant | SafeTrust",
-  description:
-    "Let your AI assistant search, hold and book a SafeTrust stay. See what each step costs and how your deposit stays protected in escrow until check-in.",
-};
+import Link from "next/link";
 
 export default function AiAssistantPage() {
-  return <AiAssistantLanding />;
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-16">
+      <h1 className="text-3xl font-bold tracking-tight">AI assistant</h1>
+      <p className="mt-3 text-muted-foreground">
+        Review demo assistant activity and payment information.
+      </p>
+      <Link
+        href="/dashboard/agent"
+        className="mt-6 inline-flex text-sm font-medium text-primary hover:underline"
+      >
+        Open AI assistant activity
+      </Link>
+    </main>
+  );
 }
