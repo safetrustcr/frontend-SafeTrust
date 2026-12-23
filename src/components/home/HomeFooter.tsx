@@ -5,6 +5,7 @@ const LEFT = [
   { href: "/", label: "Home" },
   { href: "/rent", label: "Browse stays" },
   { href: "/guest/suggestions", label: "Suggestions" },
+  { href: "/help", label: "Help" },
 ];
 const RIGHT = [
   {

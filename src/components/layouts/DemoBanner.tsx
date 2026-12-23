@@ -1,11 +1,12 @@
 import { clientEnv } from "@/config/env";
+import { isMainnetNetwork } from "@/lib/stellar/is-mainnet";
 
 export function DemoBanner() {
   if (clientEnv.NEXT_PUBLIC_DEMO_MODE !== "true") return null;
 
   // The banner must never assume the network: a production build without an
   // explicit NEXT_PUBLIC_TRUSTLESS_NETWORK runs on mainnet and moves real USDC.
-  const mainnet = clientEnv.NEXT_PUBLIC_TRUSTLESS_NETWORK === "mainnet";
+  const mainnet = isMainnetNetwork();
 
   return (
     <div

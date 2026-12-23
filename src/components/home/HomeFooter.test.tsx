@@ -49,6 +49,9 @@ describe("HomeFooter", () => {
 
     const suggestionsLink = screen.getByRole("link", { name: "Suggestions" });
     expect(suggestionsLink).toHaveAttribute("href", "/guest/suggestions");
+
+    const helpLink = screen.getByRole("link", { name: "Help" });
+    expect(helpLink).toHaveAttribute("href", "/help");
   });
 
   it("renders all expected right navigation links including external GitHub link", () => {

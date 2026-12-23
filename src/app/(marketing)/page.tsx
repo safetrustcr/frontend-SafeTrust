@@ -11,6 +11,7 @@ import {
 import { HomeSkyline } from "@/components/home/HomeSkyline";
 import { SupportedBy } from "@/components/home/SupportedBy";
 import { HomeFooter } from "@/components/home/HomeFooter";
+import { HomeFaq } from "@/components/home/HomeFaq";
 
 export default function Page() {
   return (
@@ -112,6 +113,12 @@ export default function Page() {
                 </HomeMotionStep>
               </ol>
             </div>
+          </HomeMotionSection>
+
+          <HomeMotionSection>
+            <HomeMotionItem>
+              <HomeFaq />
+            </HomeMotionItem>
           </HomeMotionSection>
         </main>
         <HomeFooter />
