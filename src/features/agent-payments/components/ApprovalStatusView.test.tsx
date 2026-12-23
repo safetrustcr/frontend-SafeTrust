@@ -75,7 +75,7 @@ describe("ApprovalStatusView", () => {
 
     expect(
       screen.getByText(
-        /the deposit goes into escrow until check-out\. the host gets it after check-out\./i,
+        /the deposit goes into escrow\. the host gets it after the stay is approved\./i,
       ),
     ).toBeInTheDocument();
     expect(

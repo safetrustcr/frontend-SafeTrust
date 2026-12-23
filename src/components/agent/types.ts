@@ -21,7 +21,8 @@ export const demoPaidCalls: PaidCall[] = [
     protocol: "x402",
     amount: 0.05,
     status: "settled",
-    transactionHash: "a1b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef",
+    transactionHash:
+      "a1b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef",
   },
   {
     id: "call-002",
@@ -31,7 +32,8 @@ export const demoPaidCalls: PaidCall[] = [
     protocol: "MPP",
     amount: 0.04,
     status: "pending",
-    transactionHash: "b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1a",
+    transactionHash:
+      "b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1a",
   },
   {
     id: "call-003",
@@ -41,7 +43,8 @@ export const demoPaidCalls: PaidCall[] = [
     protocol: "x402",
     amount: 0.03,
     status: "released",
-    transactionHash: "c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1ab2",
+    transactionHash:
+      "c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1ab2",
   },
   {
     id: "call-004",
@@ -51,6 +54,7 @@ export const demoPaidCalls: PaidCall[] = [
     protocol: "MPP",
     amount: 0.02,
     status: "failed",
-    transactionHash: "d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1ab2c3",
+    transactionHash:
+      "d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1ab2c3",
   },
 ];

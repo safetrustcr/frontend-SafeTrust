@@ -5,7 +5,7 @@ import {
   navItemClass,
 } from "@/components/layouts/nav-item-styles";
 import { cn } from "@/lib/utils";
-import { Home, Shield, User, Users, type LucideIcon } from "lucide-react";
+import { Bot, Home, Shield, User, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -28,6 +28,11 @@ const SIDEBAR_LINKS: { section: string; items: SidebarLink[] }[] = [
         label: "Security",
         href: "/dashboard/profile/security",
         icon: Shield,
+      },
+      {
+        label: "AI assistant",
+        href: "/dashboard/profile/agent",
+        icon: Bot,
       },
     ],
   },

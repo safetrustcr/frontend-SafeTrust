@@ -220,7 +220,7 @@ export function ApprovalCard({
               className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
-            The deposit goes into escrow until check-out. The host gets it after check-out.
+            The deposit goes into escrow. The host gets it after the stay is approved.
           </p>
           <HowFeesWorkPopover
             price={price}
