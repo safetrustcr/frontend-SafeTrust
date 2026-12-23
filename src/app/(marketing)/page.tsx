@@ -6,11 +6,12 @@ import {
   HomeMotion,
   HomeMotionSection,
   HomeMotionItem,
-  HomeMotionStep,
 } from "@/components/home/HomeMotion";
 import { HomeSkyline } from "@/components/home/HomeSkyline";
 import { SupportedBy } from "@/components/home/SupportedBy";
 import { HomeFooter } from "@/components/home/HomeFooter";
+import { HomeSteps } from "@/components/home/HomeSteps";
+import { WhatYouNeed } from "@/components/home/WhatYouNeed";
 
 export default function Page() {
   return (
@@ -71,48 +72,8 @@ export default function Page() {
             </HomeMotionItem>
           </HomeMotionSection>
 
-          <HomeMotionSection className="px-4 py-16">
-            <div className="mx-auto max-w-5xl">
-              <HomeMotionItem>
-                <h2 className="home-ink mb-8 text-center text-3xl font-bold">
-                  How escrow protects you
-                </h2>
-              </HomeMotionItem>
-              <ol className="grid gap-6 sm:grid-cols-3">
-                <HomeMotionStep className="home-glass rounded-2xl p-6">
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Step 1
-                  </span>
-                  <h3 className="home-ink mt-2 text-lg font-semibold">Book</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Choose a stay and reserve with your deposit securely held.
-                  </p>
-                </HomeMotionStep>
-                <HomeMotionStep className="home-glass rounded-2xl p-6">
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Step 2
-                  </span>
-                  <h3 className="home-ink mt-2 text-lg font-semibold">
-                    Deposit held in escrow
-                  </h3>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Your deposit is locked in a Stellar escrow until check-out.
-                  </p>
-                </HomeMotionStep>
-                <HomeMotionStep className="home-glass rounded-2xl p-6">
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Step 3
-                  </span>
-                  <h3 className="home-ink mt-2 text-lg font-semibold">
-                    Released at check-out
-                  </h3>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Once you check out, the deposit is released to the host.
-                  </p>
-                </HomeMotionStep>
-              </ol>
-            </div>
-          </HomeMotionSection>
+          <HomeSteps />
+          <WhatYouNeed />
         </main>
         <HomeFooter />
       </HomeMotion>
