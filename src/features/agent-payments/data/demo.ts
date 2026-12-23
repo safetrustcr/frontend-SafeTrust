@@ -2,10 +2,13 @@ import type {
   AgentActivity,
   AgentBudget,
   AgentPayment,
+  AgentPrice,
+  AgentPriceKind,
   AgentWallet,
   ApprovalRequest,
   SpendingLimits,
 } from "../model/types";
+import { sumUsdc } from "../model/format";
 
 const MINUTE_MS = 60_000;
 const now = Date.now();
@@ -146,6 +149,73 @@ export const DEMO_SPENDING_LIMITS: SpendingLimits = {
   maxDeposit: "200.00",
   currency: "USDC",
 };
+
+/**
+ * Price table for the public "Book with your AI assistant" page. The fee
+ * amounts live here only: the table and the worked example both read them, so
+ * the backend price config changes in one place.
+ */
+export const AGENT_PRICES: AgentPrice[] = [
+  {
+    kind: "search",
+    step: "Search stays",
+    fee: null,
+    priceText: "Free",
+    payer: "–",
+  },
+  {
+    kind: "property_check",
+    step: "Check a property",
+    fee: "0.005",
+    payer: "Assistant",
+  },
+  {
+    kind: "hold",
+    step: "Hold a room (15 minutes)",
+    fee: "0.01",
+    payer: "Assistant",
+  },
+  {
+    kind: "booking_fee",
+    step: "Booking fee",
+    fee: "0.10",
+    payer: "Assistant",
+  },
+  {
+    kind: "deposit",
+    step: "Deposit",
+    fee: null,
+    priceText: "Price of the stay",
+    payer: "You, into escrow",
+  },
+];
+
+/** Availability checks the worked example runs before it holds the room. */
+export const AGENT_EXAMPLE_CHECKS = 2;
+
+/**
+ * The USDC fee `AGENT_PRICES` lists for `kind`. Throws when the step has no
+ * per-call fee (searching is free, the deposit is priced by the stay).
+ */
+export function getAgentPriceFee(kind: AgentPriceKind): string {
+  const price = AGENT_PRICES.find((row) => row.kind === kind);
+  if (!price?.fee) throw new Error(`No agent fee configured for "${kind}"`);
+  return price.fee;
+}
+
+/**
+ * Total the worked example pays (its checks, the hold and the booking fee),
+ * derived from `AGENT_PRICES` so the fee amounts stay in one place.
+ */
+export function getAgentExampleTotalUsdc(): string {
+  return sumUsdc([
+    ...Array<string>(AGENT_EXAMPLE_CHECKS).fill(
+      getAgentPriceFee("property_check"),
+    ),
+    getAgentPriceFee("hold"),
+    getAgentPriceFee("booking_fee"),
+  ]);
+}
 
 export const DEMO_AGENT_ACTIVITY: AgentActivity = {
   wallet: DEMO_AGENT_WALLET,

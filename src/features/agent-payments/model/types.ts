@@ -85,3 +85,23 @@ export interface AgentActivity {
  * the demo interaction.
  */
 export type ApprovalPhase = "pending" | "approving" | "approved" | "declined";
+
+/** Steps in the public "Book with your AI assistant" price table. */
+export type AgentPriceKind =
+  "search" | "property_check" | "hold" | "booking_fee" | "deposit";
+
+export interface AgentPrice {
+  kind: AgentPriceKind;
+  /** Row label in the public price table. */
+  step: string;
+  /**
+   * USDC decimal string the assistant pays for this step, or `null` when the
+   * step has no per-call fee (searching is free, the deposit is priced by the
+   * stay). Kept as a string so sub-cent precision survives to the table.
+   */
+  fee: string | null;
+  /** Price-cell text for steps without a `fee` ("Free", "Price of the stay"). */
+  priceText?: string;
+  /** Who pays for the step, as shown in the table. */
+  payer: string;
+}

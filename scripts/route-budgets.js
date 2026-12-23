@@ -15,6 +15,7 @@ const GROUP_BUDGETS = {
     maxKb: 620,
     routes: [
       "/(marketing)/page",
+      "/(marketing)/ai-assistant/page",
       "/(marketing)/rent/page",
       "/(marketing)/rent/[id]/page",
       "/(marketing)/hotels/page",
