@@ -37,7 +37,7 @@ export function SideBar({
   return (
     <div
       className={cn(
-        "fixed top-16 z-40 flex h-[calc(100vh-4rem)] flex-col border-r border-border motion-safe:transition-transform motion-safe:duration-300",
+        "fixed z-40 flex flex-col border-r border-border motion-safe:transition-transform motion-safe:duration-300",
         variant === "drawer"
           ? cn(
               // The drawer overlays content, so it stays opaque.
@@ -50,6 +50,10 @@ export function SideBar({
             ),
         className,
       )}
+      style={{
+        top: "calc(var(--demo-banner-height, 0px) + 4rem)",
+        height: "calc(100dvh - var(--demo-banner-height, 0px) - 4rem)",
+      }}
     >
       <div className="flex flex-1 flex-col overflow-y-auto scrollbar-soft">
         <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-1 p-2">

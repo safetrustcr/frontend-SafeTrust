@@ -44,7 +44,10 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background shadow-sm border-b border-border">
+    <header
+      className="sticky z-50 w-full bg-background shadow-sm border-b border-border"
+      style={{ top: "var(--demo-banner-height, 0px)" }}
+    >
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex h-16 items-center gap-3 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2">

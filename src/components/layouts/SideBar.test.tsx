@@ -88,6 +88,16 @@ describe("SideBar", () => {
     expect(profileLink).toHaveAttribute("href", "/dashboard/profile");
   });
 
+  it("aligns its fixed position and height with the shared header offsets", () => {
+    render(<SideBar />);
+    const sidebar = screen.getByRole("navigation").parentElement?.parentElement;
+
+    expect(sidebar).toHaveStyle({
+      top: "calc(var(--demo-banner-height, 0px) + 4rem)",
+      height: "calc(100dvh - var(--demo-banner-height, 0px) - 4rem)",
+    });
+  });
+
   it("highlights Profile link and sets aria-current when pathname is /dashboard/profile", () => {
     (usePathname as jest.Mock).mockReturnValue("/dashboard/profile");
     render(<SideBar />);

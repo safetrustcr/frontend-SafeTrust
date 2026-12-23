@@ -167,6 +167,13 @@ describe("Header", () => {
     expect(mockPush).toHaveBeenCalledWith("/dashboard/notifications");
   });
 
+  it("offsets sticky positioning by the demo banner height", () => {
+    const { container } = render(<Header />);
+    expect(container.querySelector("header")).toHaveStyle({
+      top: "var(--demo-banner-height, 0px)",
+    });
+  });
+
   it("does not render the navigation menu button without onMenuClick", () => {
     render(<Header />);
     expect(
