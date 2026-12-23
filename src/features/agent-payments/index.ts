@@ -33,3 +33,13 @@ export {
   useApprovalDemo,
 } from "./hooks/useApprovalDemo";
 export type { UseApprovalDemoResult } from "./hooks/useApprovalDemo";
+
+// Spending limits settings (issue #818)
+export { SpendingLimitsForm } from "./components/SpendingLimitsForm";
+export {
+  validateAmount,
+  validateLimits,
+  type LimitsErrors,
+  type LimitsField,
+  type LimitsValues,
+} from "./model/validateLimits";
