@@ -18,7 +18,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
   return (
     <WalletProviderScoped>
       <LazyMotionProvider>
-        <div className="dashboard-shell flex min-h-dvh">
+        <div className="dashboard-shell flex min-h-dvh flex-col">
           <Header onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)} />
 
           {isSidebarOpen && (
@@ -40,7 +40,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
           )}
 
           <main
-            className={`min-w-0 flex-1 pt-16 ${
+            className={`min-w-0 flex-1 ${
               !isProfileSettingsPage ? "md:ml-16 lg:ml-48" : ""
             }`}
           >

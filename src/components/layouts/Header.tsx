@@ -44,11 +44,11 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
   }, []);
 
   return (
-    <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-background shadow-sm border-b border-border">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex h-16 items-center gap-3 sm:gap-4">
-            <div className="flex min-w-0 items-center gap-2">
+    <header className="sticky top-0 z-50 w-full bg-background shadow-sm border-b border-border">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex h-16 items-center gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2">
+            {onMenuClick ? (
               <Button
                 variant="ghost"
                 size="icon"
@@ -59,71 +59,69 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
                 <Menu className="h-6 w-6" />
                 <span className="sr-only">Toggle menu</span>
               </Button>
+            ) : null}
 
+            <Link
+              href="/"
+              className="flex min-w-0 shrink-0 items-center gap-2"
+            >
+              <Image
+                src="/img/logo.png"
+                alt="SafeTrust Logo"
+                width={40}
+                height={40}
+                priority
+                className="h-9 w-9 shrink-0 object-contain"
+              />
+              <span className="hidden truncate text-xl font-semibold text-foreground sm:block">
+                SafeTrust
+              </span>
+            </Link>
+          </div>
+
+          <div className="min-w-0 flex-1 max-w-2xl">
+            <SearchHeader />
+          </div>
+
+          {/* Right: dashboard | bell | wallet | account menu — matching Figma order */}
+          <div className="flex items-center gap-1 shrink-0 sm:gap-3">
+            <div className="[&_svg]:hidden sm:[&_svg]:block">
+              <ThemeToggle />
+            </div>
+
+            {signedIn ? (
               <Link
-                href="/"
-                className="flex min-w-0 shrink-0 items-center gap-2"
+                href="/dashboard"
+                className="hidden rounded-full px-2 py-1 text-sm font-medium text-muted-foreground md:inline-flex transition-colors hover:bg-accent"
               >
-                <Image
-                  src="/img/logo.png"
-                  alt="SafeTrust Logo"
-                  width={40}
-                  height={40}
-                  priority
-                  className="h-9 w-9 shrink-0 object-contain"
-                />
-                <span className="hidden truncate text-xl font-semibold text-foreground sm:block">
-                  SafeTrust
-                </span>
+                Dashboard
               </Link>
-            </div>
+            ) : null}
 
-            <div className="min-w-0 flex-1 max-w-2xl">
-              <SearchHeader />
-            </div>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/notifications")}
+              className="p-2 rounded-full hover:bg-accent transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell className="w-5 h-5 text-muted-foreground" />
+            </button>
 
-            {/* Right: dashboard | bell | wallet | account menu — matching Figma order */}
-            <div className="flex items-center gap-1 shrink-0 sm:gap-3">
-              <div className="[&_svg]:hidden sm:[&_svg]:block">
-                <ThemeToggle />
-              </div>
-
-              {signedIn ? (
-                <Link
-                  href="/dashboard"
-                  className="hidden rounded-full px-2 py-1 text-sm font-medium text-muted-foreground md:inline-flex transition-colors hover:bg-accent"
-                >
-                  Dashboard
-                </Link>
-              ) : null}
-
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard/notifications")}
-                className="p-2 rounded-full hover:bg-accent transition-colors"
-                aria-label="Notifications"
+            {connectedAddress && (
+              <span
+                data-testid="header-wallet-address"
+                title={connectedAddress}
+                className="hidden md:block text-xs font-mono text-muted-foreground"
               >
-                <Bell className="w-5 h-5 text-muted-foreground" />
-              </button>
+                {connectedAddress.slice(0, 6)}…{connectedAddress.slice(-4)}
+              </span>
+            )}
 
-              {connectedAddress && (
-                <span
-                  data-testid="header-wallet-address"
-                  title={connectedAddress}
-                  className="hidden md:block text-xs font-mono text-muted-foreground"
-                >
-                  {connectedAddress.slice(0, 6)}…{connectedAddress.slice(-4)}
-                </span>
-              )}
-
-              <AccountMenu />
-            </div>
+            <AccountMenu />
           </div>
         </div>
-      </header>
-      {/* Spacer div to prevent content from being hidden under fixed header */}
-      <div className="h-16" />
-    </>
+      </div>
+    </header>
   );
 };
 
