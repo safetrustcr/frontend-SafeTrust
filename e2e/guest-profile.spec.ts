@@ -38,7 +38,7 @@ test.describe("Public guest profile", () => {
     for (const benefit of [
       "Save stays",
       "Message hosts",
-      "Protected deposits",
+      "Protected payments",
     ]) {
       await expect(page.getByText(benefit)).toBeVisible();
     }

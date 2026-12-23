@@ -46,7 +46,7 @@ export function HostPayoutPreview({
         <span>
           {isGuestOption ? (
             <>
-              Released to the host after check-out:{" "}
+              Released to the host after the stay is approved:{" "}
               <strong className="font-mono tabular-nums text-foreground">
                 {formatAmount(price.hostPayout)}
               </strong>
@@ -91,7 +91,7 @@ export function HostPayoutPreview({
             <p className="text-muted-foreground text-[11px] leading-relaxed">
               {isGuestOption ? (
                 <>
-                  Released to the host after check-out:{" "}
+                  Released to the host after the stay is approved:{" "}
                   <span className="font-semibold text-foreground font-mono tabular-nums">
                     {formatAmount(price.hostPayout)}
                   </span>{" "}
