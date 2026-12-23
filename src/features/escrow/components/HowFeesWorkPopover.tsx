@@ -59,8 +59,8 @@ export function HowFeesWorkPopover({
           </div>
 
           <p className="text-muted-foreground leading-relaxed">
-            Funds stay safely locked in the Trustless Work smart contract on
-            Stellar until check-out. Fees are deducted only when funds are
+            Funds stay locked in the Trustless Work smart contract on Stellar
+            until the stay is approved. Fees are deducted only when funds are
             released, not before.
           </p>
 
@@ -115,7 +115,7 @@ export function HowFeesWorkPopover({
               <>
                 <strong className="text-foreground">Host-covered fees:</strong>{" "}
                 Guest deposits stay + tax. Platform and network fees are
-                deducted from the host&apos;s payout upon check-out release.
+                deducted from the host&apos;s payout when funds are released.
               </>
             )}
           </p>
