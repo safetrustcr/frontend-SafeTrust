@@ -34,7 +34,7 @@ export function HelpMarkdown({ source }: { source: string }) {
             return (
               <h2
                 id={heading?.id}
-                className="mb-4 mt-10 scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground first:mt-0"
+                className="mb-4 mt-10 scroll-mt-[calc(var(--demo-banner-height,0px)+6rem)] text-2xl font-semibold tracking-tight text-foreground first:mt-0"
               >
                 {children}
               </h2>
@@ -45,7 +45,7 @@ export function HelpMarkdown({ source }: { source: string }) {
             return (
               <h3
                 id={heading?.id}
-                className="mb-3 mt-8 scroll-mt-24 text-xl font-semibold tracking-tight text-foreground"
+                className="mb-3 mt-8 scroll-mt-[calc(var(--demo-banner-height,0px)+6rem)] text-xl font-semibold tracking-tight text-foreground"
               >
                 {children}
               </h3>
