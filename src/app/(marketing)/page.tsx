@@ -29,13 +29,13 @@ export default function Page() {
               <div className="mx-auto max-w-3xl space-y-6">
                 <HomeMotionItem>
                   <h1 className="home-ink text-4xl font-extrabold tracking-tight sm:text-5xl">
-                    Book stays with your deposit protected by escrow on Stellar
+                    Book direct. Your payment waits in escrow.
                   </h1>
                 </HomeMotionItem>
                 <HomeMotionItem>
                   <p className="text-lg text-muted-foreground">
-                    Discover a new way to rent worldwide with SafeTrust. Secure
-                    rental payments through escrow on Stellar.
+                    Your payment is held in an escrow on Stellar, not by the
+                    host, until your stay is approved.
                   </p>
                 </HomeMotionItem>
                 <HomeMotionItem className="flex flex-col justify-center gap-4 sm:flex-row">

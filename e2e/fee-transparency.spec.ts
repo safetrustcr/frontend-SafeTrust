@@ -63,10 +63,12 @@ test.describe("Checkout Fee Transparency (Issue #756)", () => {
     await expect(totalEl).toBeVisible();
     await expect(totalEl).toHaveText("$199.79");
 
-    // Released to host after check-out notice
+    // Released after stay approval notice
     await expect(
       page
-        .getByText(/Released to the host after check-out:\s*\$189\.20/)
+        .getByText(
+          /Released to the host after your stay is approved:\s*\$189\.20/,
+        )
         .first(),
     ).toBeVisible();
 

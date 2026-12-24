@@ -27,6 +27,42 @@ export function formatUsdc(amount: string): string {
   return `${sign}${whole}.${decimals} USDC`;
 }
 
+/** USDC has 7 decimals on Stellar; sums go through these integer units. */
+const USDC_SCALE = 10_000_000;
+
+/** Decimal USDC string -> integer units (1e-7). Throws on malformed input. */
+function toUsdcUnits(amount: string): number {
+  const match = DECIMAL_AMOUNT.exec(amount.trim());
+  const wholeDigits = match?.[2] ?? "";
+  const fractionDigits = match?.[3] ?? "";
+
+  if (!match || (wholeDigits === "" && fractionDigits === "")) {
+    throw new RangeError(`Invalid USDC amount: ${amount}`);
+  }
+
+  return (
+    Number(wholeDigits || "0") * USDC_SCALE +
+    Number(fractionDigits.padEnd(7, "0"))
+  );
+}
+
+/**
+ * Sums USDC decimal strings through integer units so sub-cent amounts add
+ * exactly (no binary-float drift), and returns a decimal string in its
+ * shortest form (e.g. "0.005" + "0.005" + "0.01" + "0.10" -> "0.12").
+ */
+export function sumUsdc(amounts: string[]): string {
+  const totalUnits = amounts.reduce(
+    (sum, amount) => sum + toUsdcUnits(amount),
+    0,
+  );
+  const whole = Math.floor(totalUnits / USDC_SCALE);
+  const fraction = String(totalUnits % USDC_SCALE)
+    .padStart(7, "0")
+    .replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
 const STELLAR_EXPERT_NETWORKS: Record<AgentWallet["network"], string> = {
   "stellar:testnet": "testnet",
   "stellar:pubnet": "public",

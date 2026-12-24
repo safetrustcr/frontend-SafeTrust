@@ -40,4 +40,31 @@ describe("ProfileSettingsSidebar", () => {
       "aria-current",
     );
   });
+
+  it("renders the AI assistant link next to Security", () => {
+    jest.mocked(usePathname).mockReturnValue("/dashboard/profile");
+    render(<ProfileSettingsSidebar />);
+
+    const links = screen.getAllByRole("link");
+    const labels = links.map((link) => link.textContent);
+
+    expect(labels.indexOf("AI assistant")).toBe(labels.indexOf("Security") + 1);
+    expect(screen.getByRole("link", { name: "AI assistant" })).toHaveAttribute(
+      "href",
+      "/dashboard/profile/agent",
+    );
+  });
+
+  it("marks only the AI assistant link as active on its route", () => {
+    jest.mocked(usePathname).mockReturnValue("/dashboard/profile/agent");
+    render(<ProfileSettingsSidebar />);
+
+    const active = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+
+    expect(active).toEqual([
+      screen.getByRole("link", { name: "AI assistant" }),
+    ]);
+  });
 });

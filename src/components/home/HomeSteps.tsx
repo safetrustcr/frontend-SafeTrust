@@ -26,7 +26,8 @@ const guestSteps: Step[] = [
   },
   {
     title: "Approve your stay",
-    description: "The host is paid after you approve.",
+    description:
+      "The host is paid after you approve. If something goes wrong, a dispute resolver reviews the case first.",
     comingSoon: true,
   },
 ];
@@ -112,12 +113,20 @@ export function HomeSteps() {
           </HomeMotionStep>
         ))}
       </ol>
-      <Link
-        href={guideHref}
-        className="mt-6 inline-flex min-h-11 items-center rounded-md font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        {guideLabel} &rarr;
-      </Link>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <Link
+          href={guideHref}
+          className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          {guideLabel} &rarr;
+        </Link>
+        <Link
+          href="/help/escrow-explained"
+          className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          How escrow payments work &rarr;
+        </Link>
+      </div>
     </div>
   );
 
