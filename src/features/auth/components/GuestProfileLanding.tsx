@@ -24,8 +24,8 @@ const BENEFITS = [
   },
   {
     Icon: ShieldCheck,
-    title: "Protected deposits",
-    text: "Your deposit is held in a Stellar escrow until check-out.",
+    title: "Protected payments",
+    text: "Your payment is held in a Stellar escrow until your stay is approved.",
   },
 ] as const;
 

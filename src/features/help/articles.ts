@@ -91,7 +91,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       {
         heading: "Release and disputes",
         paragraphs: [
-          "Funds are released to the host once the stay conditions are approved. If something goes wrong, a dispute resolver reviews the case before any funds move.",
+          "Funds are released to the host once the stay conditions are approved. If something goes wrong, a dispute resolver reviews the case before any funds move. Approval and release are not live yet in this demo.",
         ],
       },
     ],

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import DestinationCarousel from "@/components/home/DestinationCarousel";
 import Header from "@/components/layouts/Header";
@@ -28,13 +29,13 @@ export default function Page() {
               <div className="mx-auto max-w-3xl space-y-6">
                 <HomeMotionItem>
                   <h1 className="home-ink text-4xl font-extrabold tracking-tight sm:text-5xl">
-                    Book stays with your deposit protected by escrow on Stellar
+                    Book direct. Your payment waits in escrow.
                   </h1>
                 </HomeMotionItem>
                 <HomeMotionItem>
                   <p className="text-lg text-muted-foreground">
-                    Discover a new way to rent worldwide with SafeTrust. Secure
-                    rental payments through escrow on Stellar.
+                    Your payment is held in an escrow on Stellar, not by the
+                    host, until your stay is approved.
                   </p>
                 </HomeMotionItem>
                 <HomeMotionItem className="flex flex-col justify-center gap-4 sm:flex-row">
@@ -85,7 +86,7 @@ export default function Page() {
                   </span>
                   <h3 className="home-ink mt-2 text-lg font-semibold">Book</h3>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Choose a stay and reserve with your deposit securely held.
+                    Choose a stay and see the full total before you pay.
                   </p>
                 </HomeMotionStep>
                 <HomeMotionStep className="home-glass rounded-2xl p-6">
@@ -93,24 +94,40 @@ export default function Page() {
                     Step 2
                   </span>
                   <h3 className="home-ink mt-2 text-lg font-semibold">
-                    Deposit held in escrow
+                    Pay into escrow
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Your deposit is locked in a Stellar escrow until check-out.
+                    Your payment goes into an escrow on Stellar. The host
+                    can&apos;t take it alone.
                   </p>
                 </HomeMotionStep>
                 <HomeMotionStep className="home-glass rounded-2xl p-6">
                   <span className="text-sm font-semibold text-muted-foreground">
                     Step 3
                   </span>
-                  <h3 className="home-ink mt-2 text-lg font-semibold">
-                    Released at check-out
-                  </h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <h3 className="home-ink text-lg font-semibold">
+                      Approve your stay
+                      <span className="sr-only">, coming soon</span>
+                    </h3>
+                    <Badge variant="secondary" aria-hidden="true">
+                      Coming soon
+                    </Badge>
+                  </div>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Once you check out, the deposit is released to the host.
+                    The host is paid once the stay is approved. If something
+                    goes wrong, a dispute resolver reviews the case first.
                   </p>
                 </HomeMotionStep>
               </ol>
+              <HomeMotionItem className="mt-8 text-center">
+                <Link
+                  href="/help/escrow-explained"
+                  className="home-ink inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  How escrow payments work →
+                </Link>
+              </HomeMotionItem>
             </div>
           </HomeMotionSection>
         </main>

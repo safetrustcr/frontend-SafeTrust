@@ -39,7 +39,7 @@ const DEMO_RESERVATION_ESCROWS = new Map<string, Partial<StubEscrowDetail>>([
       issued: "14 January 2027",
       dueDate: "14 January 2027",
       notes:
-        "Deposit of $45.00 held in escrow until check-out on 17 January 2027.",
+        "Deposit of $45.00 held in escrow until the stay is approved.",
       billedTo: "Demo guest",
       billingDetails: "Villa Arenal Vista · 3 nights · 14–17 January 2027",
       products: [

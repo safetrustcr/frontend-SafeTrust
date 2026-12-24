@@ -55,7 +55,7 @@ describe("GuestProfileLanding", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Your SafeTrust account" }),
     ).toBeInTheDocument();
-    for (const title of ["Save stays", "Message hosts", "Protected deposits"]) {
+    for (const title of ["Save stays", "Message hosts", "Protected payments"]) {
       expect(screen.getByText(title)).toBeInTheDocument();
     }
 

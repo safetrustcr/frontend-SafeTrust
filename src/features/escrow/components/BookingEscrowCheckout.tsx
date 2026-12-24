@@ -151,7 +151,7 @@ export function PriceBreakdownList({
         <span className="min-w-0 break-words">
           {isGuestOption ? (
             <>
-              Released to the host after check-out:{" "}
+              Released to the host after your stay is approved:{" "}
               <strong className="font-mono tabular-nums text-foreground">
                 {formatAmount(price.hostPayout)}
               </strong>
