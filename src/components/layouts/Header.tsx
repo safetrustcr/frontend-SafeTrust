@@ -88,6 +88,13 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
                 <ThemeToggle />
               </div>
 
+              <Link
+                href="/help"
+                className="hidden rounded-full px-2 py-1 text-sm font-medium text-muted-foreground md:inline-flex transition-colors hover:bg-accent"
+              >
+                Help
+              </Link>
+
               {signedIn ? (
                 <Link
                   href="/dashboard"

@@ -41,6 +41,17 @@ test.describe("Home footer", () => {
     await expect(page).toHaveURL(/\/guest\/suggestions$/);
   });
 
+  test("help link navigates to /help", async ({ page }) => {
+    await page.goto("/");
+    const helpLink = page
+      .locator("footer")
+      .getByRole("link", { name: "Help", exact: true });
+    await expect(helpLink).toBeVisible();
+    await expect(helpLink).toHaveAttribute("href", "/help");
+    await helpLink.click();
+    await expect(page).toHaveURL(/\/help$/);
+  });
+
   test("list your property link redirects through login", async ({ page }) => {
     await page.goto("/");
     const listPropertyLink = page

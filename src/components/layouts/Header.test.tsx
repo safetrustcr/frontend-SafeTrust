@@ -118,6 +118,27 @@ describe("Header", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("links to the help page when signed out", () => {
+    render(<Header />);
+    expect(screen.getByRole("link", { name: /^help$/i })).toHaveAttribute(
+      "href",
+      "/help",
+    );
+  });
+
+  it("links to the help page when signed in", () => {
+    (onAuthStateChanged as jest.Mock).mockImplementation((auth, callback) => {
+      callback({ displayName: "John Doe" });
+      return mockUnsubscribe;
+    });
+
+    render(<Header />);
+    expect(screen.getByRole("link", { name: /^help$/i })).toHaveAttribute(
+      "href",
+      "/help",
+    );
+  });
+
   it("links Profile to the dashboard profile for a signed-in user", async () => {
     mockUser = {
       uid: "user-1",
