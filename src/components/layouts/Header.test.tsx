@@ -188,6 +188,32 @@ describe("Header", () => {
     expect(mockPush).toHaveBeenCalledWith("/dashboard/notifications");
   });
 
+  it("offsets sticky positioning by the demo banner height", () => {
+    const { container } = render(<Header />);
+    expect(container.querySelector("header")).toHaveStyle({
+      top: "var(--demo-banner-height, 0px)",
+    });
+  });
+
+  it("does not render the navigation menu button without onMenuClick", () => {
+    render(<Header />);
+    expect(
+      screen.queryByRole("button", { name: "Toggle navigation menu" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders and invokes the navigation menu button with onMenuClick", () => {
+    const onMenuClick = jest.fn();
+    render(<Header onMenuClick={onMenuClick} />);
+
+    const menuButton = screen.getByRole("button", {
+      name: "Toggle navigation menu",
+    });
+    fireEvent.click(menuButton);
+
+    expect(onMenuClick).toHaveBeenCalledTimes(1);
+  });
+
   it("unsubscribes onAuthStateChanged on unmount", () => {
     const { unmount } = render(<Header />);
     unmount();

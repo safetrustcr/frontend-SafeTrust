@@ -10,7 +10,10 @@ const BROWSE_RENTALS_CLASS_NAME =
 
 export function HelpHeader({ returnPath }: { returnPath?: string }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header
+      className="sticky z-40 border-b border-border bg-background/90 backdrop-blur"
+      style={{ top: "var(--demo-banner-height, 0px)" }}
+    >
       <PageContainer className="flex h-16 items-center justify-between gap-4">
         <Link href="/help" className="flex min-w-0 items-center gap-2">
           <Image

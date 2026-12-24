@@ -139,7 +139,10 @@ export default function RoomPage() {
   return (
     <PageContainer className="min-h-screen bg-background pb-24 xl:pb-8">
       {/* Navigation/Page Header */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div
+        className="sticky z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        style={{ top: "var(--demo-banner-height, 0px)" }}
+      >
         <NavigationHeader
           breadcrumbs={breadcrumbs}
           backButtonFallback="/rent"

@@ -182,7 +182,8 @@ export function BookingSummaryBar({
       {/* Desktop sticky side card (lg+) */}
       <aside
         data-testid="booking-summary-desktop-card"
-        className="hidden lg:block lg:sticky lg:top-24 w-full dashboard-glass-card rounded-2xl p-6 shadow-sm"
+        className="hidden lg:block lg:sticky w-full dashboard-glass-card rounded-2xl p-6 shadow-sm"
+        style={{ top: "calc(var(--demo-banner-height, 0px) + 6rem)" }}
       >
         <div className="space-y-4">
           <div className="flex items-baseline justify-between gap-2 border-b border-border pb-4">
