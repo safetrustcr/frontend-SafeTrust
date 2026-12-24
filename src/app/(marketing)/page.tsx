@@ -12,6 +12,7 @@ import { SupportedBy } from "@/components/home/SupportedBy";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomeSteps } from "@/components/home/HomeSteps";
 import { WhatYouNeed } from "@/components/home/WhatYouNeed";
+import { HomeFaq } from "@/components/home/HomeFaq";
 
 export default function Page() {
   return (
@@ -74,6 +75,12 @@ export default function Page() {
 
           <HomeSteps />
           <WhatYouNeed />
+
+          <HomeMotionSection>
+            <HomeMotionItem>
+              <HomeFaq />
+            </HomeMotionItem>
+          </HomeMotionSection>
         </main>
         <HomeFooter />
       </HomeMotion>
