@@ -50,7 +50,7 @@ describe("HomeFooter", () => {
     const suggestionsLink = screen.getByRole("link", { name: "Suggestions" });
     expect(suggestionsLink).toHaveAttribute("href", "/guest/suggestions");
 
-oo    const assistantLink = screen.getByRole("link", { name: "AI assistant" });
+    const assistantLink = screen.getByRole("link", { name: "AI assistant" });
     expect(assistantLink).toHaveAttribute("href", "/ai-assistant");
   });
 
