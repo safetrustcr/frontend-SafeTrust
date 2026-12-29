@@ -44,6 +44,32 @@ export default async function EscrowDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Everything below is sample data. Outside demo mode it would show a made-up
+  // invoice for a real reservation, so say the details aren't available yet.
+  if (!DEMO_MODE) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <Link
+          href="/dashboard/escrow-dashboard"
+          className="flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to My Escrows
+        </Link>
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h1 className="text-lg font-semibold text-foreground">
+            Escrow details aren&apos;t available yet
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            You can see this booking&apos;s status, dates and amount on your
+            escrow dashboard.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const stub = getStubEscrow(id);
 
   // When the real Hasura query is wired (BE-03), replace getStubEscrow with a
@@ -125,19 +151,17 @@ export default async function EscrowDetailPage({
             </div>
           </div>
 
-          {/* Every lifecycle action is simulated, so the panel exists only in
-              demo mode. Real actions need the escrow's on-chain status. */}
-          {DEMO_MODE && (
-            <EscrowDetailLifecycleSection
-              escrowId={escrow.id}
-              status="funded"
-              amount={escrow.amount}
-              currency={escrow.currency}
-              checkOutDate={escrow.dueDate}
-              hostAddress={escrow.owner.wallet}
-              guestAddress={escrow.tenant.wallet}
-            />
-          )}
+          {/* Every lifecycle action is simulated (demo mode only, see above).
+              Real actions need the escrow's on-chain status. */}
+          <EscrowDetailLifecycleSection
+            escrowId={escrow.id}
+            status="funded"
+            amount={escrow.amount}
+            currency={escrow.currency}
+            checkOutDate={escrow.dueDate}
+            hostAddress={escrow.owner.wallet}
+            guestAddress={escrow.tenant.wallet}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">

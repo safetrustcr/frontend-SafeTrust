@@ -95,5 +95,9 @@ describe("EscrowDetailPage", () => {
       screen.queryByText("Interactive Lifecycle Testbench"),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Back to My Escrows")).toBeInTheDocument();
+    expect(
+      screen.getByText(/escrow details aren't available yet/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/John Smith|4,000/)).not.toBeInTheDocument();
   });
 });
