@@ -21,6 +21,18 @@ const tileOrigin = new URL(
   ).replace("{s}", "a"),
 ).origin;
 
+// The apartments pages call Hasura straight from the browser (src/lib/hasura/gql.ts).
+// Same variable and default as src/config/env.ts, so the CSP allows that origin.
+const hasuraOrigin = new URL(
+  process.env.NEXT_PUBLIC_HASURA_GRAPHQL_URL ||
+    "http://localhost:8080/v1/graphql",
+).origin;
+
+// The DSN host depends on the Sentry region (e.g. o1.ingest.us.sentry.io).
+const sentryOrigin = process.env.NEXT_PUBLIC_SENTRY_DSN
+  ? new URL(process.env.NEXT_PUBLIC_SENTRY_DSN).origin
+  : "";
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://apis.google.com https://www.gstatic.com`,
@@ -32,7 +44,8 @@ const csp = [
     "https://*.googleapis.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com",
     "https://*.trustlesswork.com",
     "https://horizon-testnet.stellar.org https://horizon.stellar.org https://soroban-testnet.stellar.org",
-    process.env.NEXT_PUBLIC_SENTRY_DSN ? "https://*.ingest.sentry.io" : "",
+    hasuraOrigin,
+    sentryOrigin,
     useAuthEmulator ? "http://127.0.0.1:9099 http://localhost:9099" : "",
   ]
     .filter(Boolean)
