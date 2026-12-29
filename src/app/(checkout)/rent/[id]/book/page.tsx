@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getListing } from "@/features/listings";
+import { clientEnv } from "@/config/env";
 import {
   demoReadinessFromQuery,
   RentBooking,
@@ -23,8 +24,11 @@ export default async function RentBookPage({
     singleValue(query.adults) ?? singleValue(query.guests),
   );
   const rawFeeOption = singleValue(query.feeOption);
+  // Demo only: previews either fee option. Real bookings always use the
+  // configured one, so a guest cannot move the fee to the host by editing the URL.
   const feeOption: FeeOption | undefined =
-    rawFeeOption === "host" || rawFeeOption === "guest"
+    clientEnv.NEXT_PUBLIC_DEMO_MODE === "true" &&
+    (rawFeeOption === "host" || rawFeeOption === "guest")
       ? rawFeeOption
       : undefined;
   // Demo only: ?readiness=<preset> previews the wallet readiness checklist.
