@@ -342,14 +342,33 @@ export function NewApartmentForm({
                     type="number"
                     min="1"
                     step="0.01"
-                    placeholder="1200.00"
+                    placeholder="60.00"
                     required
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     className="pl-9"
                     {...fieldErrorProps("price")}
+                    aria-describedby={
+                      [
+                        error?.field === "price" && errorId("price"),
+                        initialValues && "price-unit-hint",
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
                   />
                 </div>
+                {/* Prices saved before the unit changed may be monthly, and
+                    nothing in the record says which ones are. */}
+                {initialValues && (
+                  <p
+                    id="price-unit-hint"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Guests pay this for each night. If you entered a monthly
+                    price before, change it to a nightly one.
+                  </p>
+                )}
                 {fieldError("price")}
               </div>
               <div className="space-y-2">

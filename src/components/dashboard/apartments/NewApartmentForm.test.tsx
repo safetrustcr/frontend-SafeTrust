@@ -193,7 +193,7 @@ describe("NewApartmentForm", () => {
     expect(alert).toHaveTextContent("Please enter a valid price");
     expect(screen.getByLabelText("Price per night (USD) *")).toHaveAttribute(
       "aria-describedby",
-      alert.id,
+      expect.stringContaining(alert.id),
     );
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -255,6 +255,19 @@ describe("NewApartmentForm", () => {
       "aria-describedby",
       alert.id,
     );
+  });
+
+  it("asks hosts to check the price unit only when editing", () => {
+    const { unmount } = render(
+      <NewApartmentForm initialValues={existing} onSave={jest.fn()} />,
+    );
+    expect(
+      screen.getByLabelText("Price per night (USD) *"),
+    ).toHaveAccessibleDescription(/guests pay this for each night/i);
+    unmount();
+
+    render(<NewApartmentForm onSave={jest.fn()} />);
+    expect(screen.queryByText(/monthly price before/i)).not.toBeInTheDocument();
   });
 
   it("prefills every field from initialValues", () => {
