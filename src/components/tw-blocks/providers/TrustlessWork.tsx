@@ -1,4 +1,4 @@
-"tuse client"; // make sure this is a client component
+"use client"; // make sure this is a client component
 
 import React from "react";
 import { baseURL, TrustlessWorkConfig } from "@trustless-work/escrow";
