@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { clientEnv } from "@/config/env";
 import { cn } from "@/lib/utils";
 import { exportTransactionsToCSV } from "@/lib/exportToCSV";
 import type { TransactionRow } from "@/lib/exportToCSV";
@@ -866,13 +867,16 @@ export function RoleEscrowDashboard({
                   </button>
                 </PopoverContent>
               </Popover>
-              <Link
-                href="/dashboard/escrow"
-                className="text-sm font-medium text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
-              >
-                View All
-                <ChevronRight className="h-4 w-4" />
-              </Link>
+              {/* Sample bookings: outside demo mode that page redirects here. */}
+              {clientEnv.NEXT_PUBLIC_DEMO_MODE === "true" && (
+                <Link
+                  href="/dashboard/escrow"
+                  className="text-sm font-medium text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
+                >
+                  View All
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              )}
               <Button
                 variant="outline"
                 size="sm"
