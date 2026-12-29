@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DemoBadge } from "@/components/ui/demo-badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,9 @@ export function SpendingLimitsForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full max-w-2xl">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">AI assistant</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          AI assistant <DemoBadge />
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Spending limits for your AI assistant
         </p>
