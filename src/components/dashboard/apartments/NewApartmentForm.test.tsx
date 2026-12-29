@@ -45,7 +45,7 @@ function fillValidForm() {
   change("City", "Escazú");
   change("Latitude *", "9.93");
   change("Longitude *", "-84.06");
-  change("Monthly Price (USD) *", "1100");
+  change("Price per night (USD) *", "1100");
   change("Warranty Deposit (USD) *", "2200");
   change("Available From *", "2026-11-01");
   change("Apartment Details", "Bright loft near the park.");
@@ -129,7 +129,7 @@ describe("NewApartmentForm", () => {
       />,
     );
     change("Apartment Name *", "Edited name");
-    change("Monthly Price (USD) *", "990");
+    change("Price per night (USD) *", "990");
     fireEvent.click(screen.getByRole("button", { name: "Add URL" }));
     fireEvent.change(screen.getByLabelText("Image URL 3"), {
       target: { value: "https://example.com/c.jpg" },
@@ -143,7 +143,7 @@ describe("NewApartmentForm", () => {
     expect(screen.getByLabelText("Apartment Name *")).toHaveValue(
       "Edited name",
     );
-    expect(screen.getByLabelText("Monthly Price (USD) *")).toHaveValue(990);
+    expect(screen.getByLabelText("Price per night (USD) *")).toHaveValue(990);
     expect(screen.getByLabelText("Warranty Deposit (USD) *")).toHaveValue(1900);
     expect(screen.getByLabelText("Image URL 1")).toHaveValue(
       "https://example.com/a.jpg",
@@ -191,7 +191,7 @@ describe("NewApartmentForm", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Please enter a valid price");
-    expect(screen.getByLabelText("Monthly Price (USD) *")).toHaveAttribute(
+    expect(screen.getByLabelText("Price per night (USD) *")).toHaveAttribute(
       "aria-describedby",
       alert.id,
     );
@@ -267,7 +267,7 @@ describe("NewApartmentForm", () => {
       "Avenida Central",
     );
     expect(screen.getByLabelText("Neighborhood")).toHaveValue("Los Yoses");
-    expect(screen.getByLabelText("Monthly Price (USD) *")).toHaveValue(950);
+    expect(screen.getByLabelText("Price per night (USD) *")).toHaveValue(950);
     expect(screen.getByLabelText("Warranty Deposit (USD) *")).toHaveValue(1900);
     expect(screen.getByLabelText("Latitude *")).toHaveValue(9.93);
     expect(screen.getByLabelText("Longitude *")).toHaveValue(-84.06);

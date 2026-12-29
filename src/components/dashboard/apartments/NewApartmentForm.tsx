@@ -334,7 +334,7 @@ export function NewApartmentForm({
             {/* Price + Deposit */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor="price">Monthly Price (USD) *</Label>
+                <Label htmlFor="price">Price per night (USD) *</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-orange-400" />
                   <Input
