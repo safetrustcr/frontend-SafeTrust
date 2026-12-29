@@ -3,7 +3,6 @@ import { join, relative, sep } from "node:path";
 
 const appDirectory = join(process.cwd(), "src", "app");
 const allowedClientPages = new Set([
-  "(app)/dashboard/escrow/page.tsx",
   "(app)/dashboard/hotels/[id]/edit/page.tsx",
   "(app)/dashboard/hotels/[id]/page.tsx",
   "(app)/dashboard/hotels/new/page.tsx",

@@ -92,7 +92,7 @@ describe("ApartmentEditor", () => {
     fireEvent.change(screen.getByLabelText("Longitude *"), {
       target: { value: "-84.06" },
     });
-    fireEvent.change(screen.getByLabelText("Monthly Price (USD) *"), {
+    fireEvent.change(screen.getByLabelText("Price per night (USD) *"), {
       target: { value: "800" },
     });
     fireEvent.change(screen.getByLabelText("Warranty Deposit (USD) *"), {

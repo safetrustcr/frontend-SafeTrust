@@ -547,3 +547,62 @@ describe("safety guards", () => {
     expect(fireUnload()).toBe(false);
   });
 });
+
+describe("restored booking whose check-in has passed", () => {
+  const past = () =>
+    makeBooking({ checkIn: "2020-01-10", checkOut: "2020-01-12" });
+  const restore = (state: BookingEscrowState, balance: number | null) => {
+    const booking = past();
+    if (balance !== null) {
+      chain.escrows.push({
+        engagementId: "b-past",
+        contractId: "C-past",
+        amount: booking.price.total,
+        balance,
+      });
+    }
+    saveIntent({ ...createIntent("b-past", booking), signer: GUEST, state });
+    sessionStorage.setItem(activeBookingKey("1"), "b-past");
+  };
+
+  it.each(["retry", "fundNow"] as const)(
+    "%s sends no payment for an unfunded escrow",
+    async (action) => {
+      restore({ step: "deployed", contractId: "C-past" }, 0);
+      const { result } = renderFlow();
+      await waitFor(() => expect(result.current.inFlight).toBe(false));
+
+      await act(() => result.current[action]());
+
+      expect(fakes.fundApi).not.toHaveBeenCalled();
+      expect(result.current.error).toMatch(/check-in date .* has passed/i);
+      expect(result.current.canDiscard).toBe(true);
+    },
+  );
+
+  it("does not deploy an escrow on retry", async () => {
+    restore({ step: "failed", at: "deploy", reason: "rejected" }, null);
+    const { result } = renderFlow();
+    await waitFor(() => expect(result.current.inFlight).toBe(false));
+
+    await act(() => result.current.retry());
+
+    expect(fakes.deployApi).not.toHaveBeenCalled();
+  });
+
+  it("still recognises a payment that already landed", async () => {
+    restore(
+      { step: "failed", at: "fund", reason: "network", contractId: "C-past" },
+      0,
+    );
+    const { result } = renderFlow();
+    await waitFor(() => expect(result.current.inFlight).toBe(false));
+    chain.escrows[0].balance = chain.escrows[0].amount;
+
+    await act(() => result.current.retry());
+
+    expect(step(result)).toBe("funded");
+    expect(result.current.error).toBeNull();
+    expect(fakes.fundApi).not.toHaveBeenCalled();
+  });
+});

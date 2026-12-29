@@ -1,18 +1,31 @@
 import { render, screen } from "@testing-library/react";
 import RentBookPage from "./page";
 
+let mockDemoMode = false;
+jest.mock("@/config/env", () => {
+  const { clientEnv } = jest.requireActual("@/config/env");
+  return {
+    clientEnv: new Proxy(clientEnv, {
+      get: (env, key) =>
+        key === "NEXT_PUBLIC_DEMO_MODE" ? String(mockDemoMode) : env[key],
+    }),
+  };
+});
+
 jest.mock("@/features/escrow", () => ({
   demoReadinessFromQuery: () => undefined,
   RentBooking: ({
     initialCheckIn,
     initialCheckOut,
     initialGuestCount,
+    feeOption,
   }: {
     initialCheckIn?: string;
     initialCheckOut?: string;
     initialGuestCount?: number;
+    feeOption?: string;
   }) => (
-    <div data-testid="booking-query">
+    <div data-testid="booking-query" data-fee={feeOption ?? "configured"}>
       {initialCheckIn ?? "no check-in"}|{initialCheckOut ?? "no check-out"}|
       {initialGuestCount ?? "no guests"}
     </div>
@@ -51,6 +64,25 @@ describe("RentBookPage query values", () => {
     render(page);
     expect(screen.getByTestId("booking-query")).toHaveTextContent(
       "no check-in|no check-out|no guests",
+    );
+  });
+});
+
+describe("RentBookPage fee option", () => {
+  it.each([
+    [false, "configured"],
+    [true, "host"],
+  ])("with demo mode %s, ?feeOption=host gives %s", async (demo, expected) => {
+    mockDemoMode = demo;
+    const page = await RentBookPage({
+      params,
+      searchParams: Promise.resolve({ feeOption: "host" }),
+    });
+
+    render(page);
+    expect(screen.getByTestId("booking-query")).toHaveAttribute(
+      "data-fee",
+      expected,
     );
   });
 });

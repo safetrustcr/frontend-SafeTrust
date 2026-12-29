@@ -22,7 +22,26 @@ jest.mock("./EscrowTable", () => ({
 }));
 
 describe("RoleEscrowDashboard", () => {
-  it("renders a link to the full escrow page from recent transactions", () => {
+  const originalDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE;
+  afterEach(() => {
+    if (originalDemoMode === undefined) {
+      delete process.env.NEXT_PUBLIC_DEMO_MODE;
+    } else {
+      process.env.NEXT_PUBLIC_DEMO_MODE = originalDemoMode;
+    }
+  });
+
+  it("hides View All outside demo mode, where it would lead back here", () => {
+    process.env.NEXT_PUBLIC_DEMO_MODE = "false";
+    render(<RoleEscrowDashboard userRole="guest" escrows={[]} />);
+
+    expect(
+      screen.queryByRole("link", { name: /view all/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("links to the sample bookings in demo mode", () => {
+    process.env.NEXT_PUBLIC_DEMO_MODE = "true";
     render(<RoleEscrowDashboard userRole="guest" escrows={[]} />);
 
     const link = screen.getByRole("link", { name: /view all/i });

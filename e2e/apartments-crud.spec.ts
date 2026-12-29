@@ -55,7 +55,7 @@ test.describe("Host apartments (demo)", () => {
     await page.getByLabel("Street Address *").fill("Calle 5");
     await page.getByLabel("Latitude").fill("9.93");
     await page.getByLabel("Longitude").fill("-84.06");
-    await page.getByLabel("Monthly Price (USD) *").fill("1100");
+    await page.getByLabel("Price per night (USD) *").fill("1100");
     await page.getByLabel("Warranty Deposit (USD) *").fill("2200");
     await page.getByLabel("Image URL 1").fill("/img/room1.png");
     await expectHealthyPage(page);

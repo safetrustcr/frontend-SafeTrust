@@ -24,6 +24,8 @@ import {
 import { NetworkChip } from "@/components/ui/NetworkChip";
 import { clientEnv } from "@/config/env";
 import {
+  isPastCheckIn,
+  PAST_CHECK_IN_MESSAGE,
   canReplaceBooking,
   MISSING_HOST_WALLET_MESSAGE,
   sameBooking,
@@ -320,6 +322,7 @@ export function BookingEscrowCheckout({
   // ---- in-progress or finished booking --------------------------------------
   if (intent && state.step !== "idle") {
     const b = intent.booking;
+    const pastCheckIn = isPastCheckIn(b);
     const header = (
       <div className="dashboard-glass-card space-y-2 rounded-2xl border p-4">
         <StayLine booking={b} />
@@ -367,10 +370,16 @@ export function BookingEscrowCheckout({
         return shell(
           <>
             {header}
-            <p className="text-sm">
-              Escrow created. Fund it to confirm your booking
-            </p>
-            {walletMatchesIntent ? (
+            {!pastCheckIn ? (
+              <p className="text-sm">
+                Escrow created. Fund it to confirm your booking
+              </p>
+            ) : flow.error ? null : (
+              <p role="alert" className="text-sm">
+                {PAST_CHECK_IN_MESSAGE}
+              </p>
+            )}
+            {pastCheckIn ? null : walletMatchesIntent ? (
               <Button
                 className="h-12 w-full rounded-3xl"
                 onClick={flow.fundNow}

@@ -328,6 +328,37 @@ it("a deployed booking offers Fund now, which never redeploys", async () => {
   });
 });
 
+it("offers no payment for a restored escrow whose check-in has passed", async () => {
+  const booking = makeBooking({
+    checkIn: "2020-01-10",
+    checkOut: "2020-01-12",
+  });
+  chain.escrows.push({
+    engagementId: "b-past",
+    contractId: "C-past",
+    amount: booking.price.total,
+    balance: 0,
+  });
+  saveIntent({
+    ...createIntent("b-past", booking),
+    signer: GUEST,
+    state: { step: "deployed", contractId: "C-past" },
+  });
+  sessionStorage.setItem(activeBookingKey("1"), "b-past");
+
+  renderCheckout({ booking: null });
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /check-in date for this booking has passed/i,
+  );
+  expect(
+    screen.queryByRole("button", { name: /Fund now/ }),
+  ).not.toBeInTheDocument();
+  expect(
+    await screen.findByRole("button", { name: "Start over" }),
+  ).toBeInTheDocument();
+});
+
 it("requires the original Stellar wallet to fund a restored escrow", async () => {
   const booking = makeBooking();
   const onConnectWallet = jest.fn();
