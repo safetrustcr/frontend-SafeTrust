@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { parseISO, startOfDay } from "date-fns";
 import { useWallet } from "@/hooks/useWallet";
 import { WalletConnectionCancelledError } from "@/lib/stellar/wallet-kit";
 import { toast } from "sonner";
@@ -23,6 +24,11 @@ const ReservationSummary: React.FC<ReservationSummaryProps> = ({
   booking,
 }) => {
   const { address, connect } = useWallet();
+  // The dates come from the URL, so check them here like the date pickers do.
+  const blockedReason =
+    parseISO(booking.checkIn) < startOfDay(new Date())
+      ? "Check-in date cannot be in the past"
+      : null;
   const handleConnect = () => {
     void connect().catch((error: unknown) => {
       if (!(error instanceof WalletConnectionCancelledError))
@@ -44,6 +50,7 @@ const ReservationSummary: React.FC<ReservationSummaryProps> = ({
         <BookingEscrowCheckout
           bookingId={bookingId}
           booking={booking}
+          blockedReason={blockedReason}
           guestAddress={address}
           onConnectWallet={() => void handleConnect()}
           showBreakdown
