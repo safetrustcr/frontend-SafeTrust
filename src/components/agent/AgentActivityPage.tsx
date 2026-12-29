@@ -19,7 +19,9 @@ export function AgentActivityPage({
     (sum, call) => sum + (call.status === "failed" ? 0 : call.amount),
     0,
   );
-  const pendingApprovalId = showEmptyState ? null : "approval-demo-001";
+  // DEMO_APPROVAL_ID, written out: importing it from the feature index adds
+  // about 120 kB to this route. AgentActivityPage.test.tsx checks it exists.
+  const pendingApprovalId = showEmptyState ? null : "demo-approval-pending";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
