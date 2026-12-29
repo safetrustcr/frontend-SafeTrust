@@ -30,11 +30,13 @@ import {
   contractIdOf,
   createIntent,
   isBusyState,
+  isPastCheckIn,
   isSubmittedState,
   loadActiveBookingId,
   loadIntent,
   loadReceipt,
   newBookingId,
+  PAST_CHECK_IN_MESSAGE,
   planNextAction,
   recoverAfterReload,
   reconcile,
@@ -500,6 +502,13 @@ export function useBookingEscrowFlow({
               contractId,
             });
           }
+          return;
+        }
+
+        // A restored booking can outlive its dates. Checked after reconcile, so
+        // a payment that already landed is still recognised.
+        if (isPastCheckIn(latest.booking)) {
+          setError(PAST_CHECK_IN_MESSAGE);
           return;
         }
 

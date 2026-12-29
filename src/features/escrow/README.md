@@ -95,7 +95,8 @@ payment page.
    for the engagementId before doing anything.
 2. **Never deploy** while the indexer shows an escrow for the engagementId.
 3. **Never fund** when that escrow's balance already covers `intent.amount`, or
-   when its amount differs from the intent.
+   when its amount differs from the intent. Never deploy or fund once the
+   check-in date has passed, including for a restored booking.
 4. **Errors are classified by phase, not message.** Before signing or during
    signing, nothing was sent. After the signed transaction is handed to the
    network the result is _uncertain_: the step stays `*:submitted` and the

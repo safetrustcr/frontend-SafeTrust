@@ -13,7 +13,7 @@
  *     "uncertain", never "failed": it is resolved by polling the indexer.
  */
 import { StrKey } from "@stellar/stellar-sdk";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, startOfDay } from "date-fns";
 import type { InitializeSingleReleaseEscrowPayload } from "@trustless-work/escrow/types";
 import {
   getDisputeResolverAddress,
@@ -697,6 +697,13 @@ export function validateEscrowSetup(
 
   return errors;
 }
+
+export const PAST_CHECK_IN_MESSAGE =
+  "The check-in date for this booking has passed, so it can't be paid. Start over with new dates.";
+
+/** Check-in is before today (guest's local date). No new payment is allowed. */
+export const isPastCheckIn = (booking: BookingDetails): boolean =>
+  parseISO(booking.checkIn) < startOfDay(new Date());
 
 /** Single-release escrow for one stay. Every role comes from data or config. */
 export function buildDeployPayload(
